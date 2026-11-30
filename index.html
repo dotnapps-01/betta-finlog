@@ -20,14 +20,6 @@
 body{margin:0;font:14px system-ui,-apple-system,"Segoe UI",sans-serif}
 img{max-width:100%}
 [hidden]{display:none!important}
-
-.pw{position:relative}
-.pw input{padding-right:52px}
-.pw-eye{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:44px;height:44px;border:0;background:none;color:var(--muted);cursor:pointer;border-radius:10px;display:flex;align-items:center;justify-content:center;padding:0}
-.pw-eye:hover{color:var(--fg)}
-input[type=password]{width:100%;min-height:42px;padding:8px 12px;border-radius:10px;border:1px solid transparent;background:var(--surface2);color:var(--fg);font:inherit}
-.pw input[type=password],.pw input[type=text]{padding-right:52px}
-button{-webkit-tap-highlight-color:transparent}
 </style>
 <!-- Data layer: Firebase when firebase-config.js is filled in, otherwise this browser's localStorage -->
 <script src="firebase-config.js"></script>
@@ -478,6 +470,45 @@ body[data-tab="home"] .sync{justify-self:end;padding-bottom:0}
 input[type=time]{width:100%;min-height:42px;padding:8px 12px;border-radius:10px;border:1px solid transparent;background:var(--surface2);color:var(--fg);font:inherit}
 .nopts{display:grid;grid-template-columns:1fr 1fr;gap:6px 12px}
 @media (max-width:420px){.nopts{grid-template-columns:1fr}}
+
+/* Home: Next up layout */
+.hm-stories{display:flex;gap:12px;overflow-x:auto;padding:4px 2px;scrollbar-width:none}
+.hm-stories::-webkit-scrollbar{display:none}
+.hm-story{flex:none;width:72px;display:flex;flex-direction:column;align-items:center;gap:5px;border:0;background:none;color:var(--fg);cursor:pointer;font:inherit;padding:0;font-size:.78rem}
+.hm-story .sr{width:68px;height:68px;position:relative;display:block;opacity:1;overflow:visible;clip:auto}
+.hm-story .sr svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
+.hm-story .av{position:absolute;inset:7px;border-radius:50%;background:var(--surface2);display:flex;align-items:center;justify-content:center;overflow:hidden}
+.hm-story .av img{width:46px;height:auto;image-rendering:pixelated;display:block}
+.hm-story.add .av{inset:3px;border:1.5px dashed var(--muted);background:none;font-size:1.5rem;color:var(--muted)}
+.hm-story .sn{max-width:72px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hm-story .sn.on{font-weight:700}
+.hm-next{background:var(--fg);color:var(--bg);border-radius:28px;padding:20px;display:flex;flex-direction:column;gap:10px;position:relative;overflow:hidden;min-height:210px}
+.hm-next .k{font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;opacity:.7}
+.hm-next h3{font-family:var(--font-head);font-weight:500;font-size:clamp(1.9rem,8vw,2.6rem);line-height:1;max-width:calc(100% - 96px);text-wrap:balance}
+.hm-next p{opacity:.78;max-width:calc(100% - 96px);font-size:.92rem}
+.hm-next .nsprite{position:absolute;right:-8px;top:16px;width:120px;height:auto;image-rendering:pixelated;opacity:.95}
+.hm-next .nrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:auto;padding-top:6px}
+.hm-next .nbig{background:var(--bg);color:var(--fg);border:0;border-radius:999px;padding:0 24px;min-height:48px;font:inherit;font-weight:600;font-size:.98rem;cursor:pointer}
+.hm-next .nghost{background:none;border:1.5px solid currentColor;color:inherit;border-radius:999px;padding:0 18px;min-height:48px;font:inherit;font-weight:500;cursor:pointer}
+.hm-next.calm h3{max-width:calc(100% - 60px)}
+.hm-strip{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x proximity;padding:2px 2px 6px;scrollbar-width:none}
+.hm-strip::-webkit-scrollbar{display:none}
+.hm-card{flex:none;width:136px;scroll-snap-align:start;background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:12px;display:flex;flex-direction:column;gap:6px}
+.hm-card .big{font-family:var(--font-head);font-size:1.6rem;font-weight:500;line-height:1}
+.hm-tl{display:flex;flex-direction:column;position:relative}
+.hm-tl::before{content:"";position:absolute;left:48px;top:10px;bottom:10px;border-left:1px dotted var(--muted);opacity:.55}
+.hm-tl .tlg{display:grid;grid-template-columns:68px 1fr;gap:12px;padding:9px 0;align-items:center}
+.hm-tl .tchip{justify-self:start}
+.hm-tl .trow{display:flex;flex-direction:column;min-width:0}
+@media (min-width:760px){.hm-strip{flex-wrap:wrap;overflow:visible}.hm-card{flex:1 1 150px}}
+
+.pw{position:relative}
+.pw input{padding-right:52px}
+.pw-eye{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:44px;height:44px;border:0;background:none;color:var(--muted);cursor:pointer;border-radius:10px;display:flex;align-items:center;justify-content:center;padding:0}
+.pw-eye:hover{color:var(--fg)}
+input[type=password]{width:100%;min-height:42px;padding:8px 12px;border-radius:10px;border:1px solid transparent;background:var(--surface2);color:var(--fg);font:inherit}
+.pw input[type=password],.pw input[type=text]{padding-right:52px}
+button{-webkit-tap-highlight-color:transparent}
 </style>
 
 </head>
@@ -1767,37 +1798,81 @@ function homeRow(it){
   const btn=(S.canWrite||it.act==='tab')?'<button type="button" class="btn sm" data-act="'+it.act+'"'+(it.f?' data-id="'+esc(it.f.id)+'"':'')+(it.v?' data-v="'+it.v+'"':'')+'>'+esc(it.btn)+'</button>':'';
   return '<div class="att"><span class="attav">'+av+'</span><div class="attt"><b>'+esc(it.f?it.f.name:'Breeding')+'</b><span class="muted small">'+esc(it.text)+'</span></div>'+btn+'</div>';
 }
+const chipLabel=t=>{const d=startOfDay(t),today=startOfDay(Date.now());if(d===today)return timeStr(t);const diff=Math.round((d-today)/DAY);if(diff===1)return 'Tomorrow';if(diff<7)return new Date(t).toLocaleDateString(undefined,{weekday:'short'});return new Date(t).toLocaleDateString(undefined,{month:'short',day:'numeric'});};
+function upcoming(){
+  const now=Date.now(),ev=[],p=notifPrefs();
+  const slot=(hm,off)=>{const q=hm.split(':').map(Number),d=new Date();d.setHours(q[0]||0,q[1]||0,0,0);d.setDate(d.getDate()+off);return d.getTime();};
+  const feedT=[slot(p.feedTimes[0],0),slot(p.feedTimes[1],0),slot(p.feedTimes[0],1)].find(t=>t>now);
+  if(S.fish.length&&feedT)ev.push({t:feedT,title:S.fish.length>1?'Feed everyone':'Feed '+S.fish[0].name,who:''});
+  S.fish.forEach(f=>{
+    const c=careState(f);
+    if(c.water&&c.water.ts+c.wEvery*DAY>now)ev.push({t:c.water.ts+c.wEvery*DAY,title:'Water change',who:f.name});
+    if(c.test&&c.test.ts+c.tEvery*DAY>now)ev.push({t:c.test.ts+c.tEvery*DAY,title:'Water test',who:f.name});
+  });
+  S.breed.forEach(b=>{
+    const sc=frySched(b);if(!sc)return;
+    if(sc.mode==='feed'){const nx=sc.slots.find(x=>x.state==='later');if(nx)ev.push({t:nx.t,title:'Feed fry',who:bName(b)});}
+    if(sc.mode==='eggs'&&b.spawnAt+DAY>now)ev.push({t:b.spawnAt+DAY,title:'Eggs may hatch',who:bName(b)});
+  });
+  return ev.sort((x,y)=>x.t-y.t).slice(0,5);
+}
+function nextCard(att){
+  const W=S.canWrite;
+  if(!att.length){
+    const f0=S.fish[0];
+    return '<section class="hm-next calm" aria-label="Next up"><span class="k">All caught up</span><h3>Nothing to do right now</h3><p>Everyone is fed and on schedule. Nice work.</p>'+
+      (f0?'<img class="nsprite" src="'+avatarURL(f0)+'" alt="">':'')+(W?'<div class="nrow"><button type="button" class="nbig" data-act="add-menu">Log something</button></div>':'')+'</section>';
+  }
+  const rank=it=>it.tone==='bad'?0:(it.cat==='feeding'?1:(it.cat==='breeding'?3:2));
+  const sorted=att.map((it,i)=>({it,i})).sort((x,y)=>rank(x.it)-rank(y.it)||x.i-y.i).map(x=>x.it);
+  const idx=(S.nextIdx||0)%sorted.length,it=sorted[idx],f=it.f;
+  let title,sub,label;
+  if(it.cat==='feeding'){const c=careState(f);title='Feed '+f.name;sub=c.feed?'Last fed '+ago(c.feed.ts):'No feeding logged yet';label='Log feeding';}
+  else if(it.cat==='water'){title='Water change for '+f.name;sub=it.text.replace(/^Water change: /,'');label='Log water change';}
+  else if(it.cat==='test'){title='Test the water for '+f.name;sub=it.text.replace(/^Water test: /,'');label='Log water test';}
+  else{const parts=it.text.split(': ');title=parts[0];sub=parts.length>1?parts.slice(1).join(': '):'Open the breeding project';label='Open breeding';}
+  const f1=f||S.fish[0];
+  return '<section class="hm-next" aria-label="Next up"><span class="k">Next up · '+(idx+1)+' of '+sorted.length+'</span><h3>'+esc(title)+'</h3><p>'+esc(sub)+'</p>'+
+    (f1?'<img class="nsprite" src="'+avatarURL(f1)+'" alt="">':'')+
+    '<div class="nrow"><button type="button" class="nbig" data-act="'+it.act+'"'+(it.f?' data-id="'+esc(it.f.id)+'"':'')+(it.v?' data-v="'+it.v+'"':'')+'>'+esc(label)+'</button>'+
+    (sorted.length>1?'<button type="button" class="nghost" data-act="next-later">Later</button>':'')+'</div></section>';
+}
 function viewHome(){
   const now=new Date(),hr=now.getHours(),W=S.canWrite;
   const greet=hr<5?'Good night':hr<12?'Good morning':hr<18?'Good afternoon':'Good evening';
-  const att=attention(),n=S.fish.length,shown=S.attAll?att:att.slice(0,4);
-  const mon=now.toLocaleDateString(undefined,{month:'short'}).toUpperCase(),dayN=now.getDate(),wd=now.toLocaleDateString(undefined,{weekday:'short'}).toUpperCase();
-  const hero='<section class="mast"><div class="mast-text"><span class="mast-kicker">'+esc(now.toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'}))+'<i class="odot"></i></span><h2 class="mast-title">Finlog</h2><p class="muted">'+greet+' · '+n+(n===1?' fish':' fish')+' · '+(att.length?att.length+(att.length===1?' thing':' things')+' to do':'all caught up')+'</p></div>'+
-    '<div class="datetile" role="img" aria-label="Today is '+esc(now.toDateString())+'"><span class="dt-mon">'+esc(mon)+'</span><b class="dt-day">'+dayN+'</b><span class="dt-wd">'+esc(wd)+'</span></div></section>'+
-    '<canvas id="parade" class="parade" aria-label="Your fish swimming in a pixel tank"></canvas>';
-  const attHtml='<section class="panel"><div class="panel-head"><h2>Needs attention</h2>'+(att.length?'<span class="pill warn">'+att.length+'</span>':'')+'</div>'+
-    (att.length?'<div class="atts">'+shown.map(homeRow).join('')+'</div>'+(att.length>4?'<button type="button" class="btn sm" data-act="att-more" style="align-self:flex-start">'+(S.attAll?'Show fewer':'Show '+(att.length-4)+' more')+'</button>':''):'<div class="allgood">'+ic('check',24)+'<div><b>All caught up</b><p class="muted small">Everyone is fed and on schedule.</p></div></div>')+'</section>';
-  const cards=S.fish.map(f=>{
-    const c=careState(f),m=moodOf(f),w=dueInfo(c.wDays,c.wEvery,'');
-    return '<button type="button" class="fcard" data-act="open-fish" data-id="'+esc(f.id)+'"><span class="avwrap"><img class="avatar" src="'+avatarURL(f)+'" alt=""></span><span class="pix fname">'+esc(f.name)+'</span><span class="pill '+m.tone+'">'+esc(m.label)+'</span>'+
-      '<span class="muted small">'+esc(c.feed?'Fed '+ago(c.feed.ts):'No feeding yet')+'</span><span class="muted small">'+esc(c.water?(w.left>=.5?'Water change in '+Math.round(w.left)+'d':'Water change due'):'No water change yet')+'</span></button>';
-  }).join('');
-  const fishP='<section class="panel"><div class="panel-head"><h2>Your fish</h2>'+(W?'<button type="button" class="btn sm" data-act="add-fish">+ Add fish</button>':'')+'</div><div class="fgrid">'+cards+'</div></section>';
+  const att=attention(),n=S.fish.length;
+  const head='<section class="mast"><div class="mast-text"><span class="mast-kicker">'+esc(now.toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long'}))+'<i class="odot"></i></span><h2 class="mast-title">Finlog</h2><p class="muted">'+greet+' · '+(att.length?att.length+(att.length===1?' thing':' things')+' to do':'all caught up')+'</p></div></section>';
+  const need={};att.forEach(it=>{if(it.f)need[it.f.id]=(need[it.f.id]||0)+1;});
+  const stories='<div class="hm-stories" role="group" aria-label="Your fish">'+S.fish.map(f=>{
+    const k=need[f.id]||0,C=2*Math.PI*31,frac=k?Math.max(.2,1-k/3):1;
+    return '<button type="button" class="hm-story" data-act="open-fish" data-id="'+esc(f.id)+'"><span class="sr"><svg viewBox="0 0 68 68" aria-hidden="true"><circle cx="34" cy="34" r="31" fill="none" stroke="var(--line)" stroke-width="3"/><circle cx="34" cy="34" r="31" fill="none" stroke="var(--fg)" stroke-width="3" stroke-dasharray="'+(C*frac).toFixed(1)+' '+C.toFixed(1)+'"/></svg><span class="av"><img src="'+avatarURL(f)+'" alt=""></span></span><span class="sn'+(k?' on':'')+'">'+esc(f.name)+'</span></button>';
+  }).join('')+(W?'<button type="button" class="hm-story add" data-act="add-fish"><span class="sr"><span class="av">+</span></span><span class="sn muted">Add</span></button>':'')+'</div>';
+  /* glance strip */
   const fed=S.fish.filter(f=>careState(f).feedsToday>0).length;
-  const anyDays=new Set(S.logs.map(l=>startOfDay(l.ts)));let dots='';
-  for(let i=6;i>=0;i--)dots+='<i'+(anyDays.has(startOfDay(Date.now()-i*DAY))?'':' class="off"')+'></i>';
+  let soon=null,temp=null,best=null;
+  S.fish.forEach(f=>{
+    const c=careState(f);
+    if(c.water){const left=c.wEvery-c.wDays;if(soon===null||left<soon)soon=left;}
+    if(c.latest.tempF&&(!temp||c.latest.tempF.ts>temp.ts))temp={v:c.latest.tempF.v,ts:c.latest.tempF.ts,name:f.name};
+    if(!best||c.streak>best.n)best={n:c.streak,name:f.name};
+  });
   const wk=S.logs.filter(l=>l.ts>=Date.now()-7*DAY).length;
-  const proj=S.breed.filter(p=>p.stage!=='Complete');
-  const bento='<div class="bento">'+
-    '<div class="tile"><div class="tile-head"><span class="label">Fed today</span></div><div class="ring">'+ringSvg(n?fed/n:0)+'<b class="num">'+fed+'/'+n+'</b></div><p class="small muted tc">'+(fed===n?'Everyone has eaten':(n-fed)+' still to feed')+'</p></div>'+
-    '<div class="tile dark"><div class="tile-head"><span class="label">This week</span></div><div class="big num">'+wk+(wk===1?' entry':' entries')+'</div><div class="week" role="img" aria-label="Days with an entry in the last 7 days">'+dots+'</div><p class="small tc" style="opacity:.75">Days with anything logged</p></div>'+
-    '<div class="tile span2"><div class="tile-head"><span class="label">Breeding</span><button type="button" class="btn sm" data-act="tab" data-v="breeding">Open</button></div>'+
-    (proj.length?proj.slice(0,2).map(p=>'<div class="rowsp"><b>'+esc(bName(p))+'</b><span class="pill ok">'+esc(p.stage||'Conditioning')+'</span></div>').join(''):'<p class="muted small">No active projects. Plan a pairing and track spawning, eggs and fry.</p>')+'</div></div>';
+  const card=(label,big,sub)=>'<div class="hm-card"><span class="label">'+label+'</span><span class="big num">'+esc(big)+'</span><span class="small muted">'+esc(sub)+'</span></div>';
+  const tn=temp?tone('tempF',temp.v):null;
+  const strip='<div class="hm-strip" tabindex="0" role="group" aria-label="Today at a glance">'+
+    card('FED',fed+'/'+n,fed===n?'Everyone has eaten':(n-fed)+' still to feed')+
+    card('WATER',soon===null?'—':(soon>=.5?Math.round(soon)+'d':'Due'),soon===null?'No changes logged':'Next water change')+
+    card('TEMP',temp?fmtTemp(temp.v):'—',temp?(tn&&tn!=='ok'?toneWord[tn]:'In range')+' · '+temp.name:'No readings yet')+
+    card('STREAK',String(best?best.n:0),'day streak'+(best&&best.n?' · '+best.name:''))+
+    card('THIS WEEK',String(wk),wk===1?'entry':'entries')+'</div>';
+  const up=upcoming();
+  const timeline='<section class="panel"><div class="panel-head"><h2>Coming up</h2></div>'+
+    (up.length?'<div class="hm-tl">'+up.map(e=>'<div class="tlg"><span class="tchip">'+esc(chipLabel(e.t))+'</span><div class="trow"><span>'+esc(e.title)+'</span>'+(e.who?'<span class="muted small">'+esc(e.who)+'</span>':'')+'</div></div>').join('')+'</div>':'<p class="muted">Nothing scheduled yet. Log a feeding, water change or test and the next ones appear here.</p>')+'</section>';
   const tip='<section class="panel tipcard"><span class="label">Tip of the day</span><p>'+esc(BETTA_TIPS[Math.floor(Date.now()/DAY)%BETTA_TIPS.length])+'</p></section>';
-  const recent=S.logs.slice(0,6);
+  const recent=S.logs.slice(0,5);
   const rec='<section class="panel"><div class="panel-head"><h2>Recent activity</h2><button type="button" class="btn sm" data-act="tab" data-v="log">Open log</button></div>'+
     (recent.length?recent.map(l=>entryHtml(l,false,true)).join(''):'<p class="muted">Nothing logged yet. Tap + to add the first entry.</p>')+'</section>';
-  return hero+attHtml+fishP+bento+tip+rec;
+  return head+stories+nextCard(att)+strip+timeline+rec+tip;
 }
 
 /* add and more menus */
@@ -2045,6 +2120,7 @@ document.addEventListener('click',async e=>{
     case 'sym':S.symptoms.has(v)?S.symptoms.delete(v):S.symptoms.add(v);renderView();break;
     case 'add-fish':fishSheet();break;
     case 'add-menu':addMenu();break;
+    case 'next-later':S.nextIdx=(S.nextIdx||0)+1;renderView();break;
     case 'notif':notifPanel();break;
     case 'notif-on':{
       if(!notifSupported()){toast('This browser can\u2019t show alerts.');break;}
