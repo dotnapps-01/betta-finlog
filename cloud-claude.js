@@ -29,6 +29,13 @@
     return out;
   }
   function thr(e) { throw mapErr(e); }
+  var DB_HINT = 'Cannot reach the database. In Firebase, open Firestore Database and create it, publish the rules from firestore.rules, then reload this page.';
+  function within(p, ms, msg) {
+    return new Promise(function (res, rej) {
+      var t = setTimeout(function () { rej({ message: msg || DB_HINT }); }, ms);
+      p.then(function (v) { clearTimeout(t); res(v); }, function (e) { clearTimeout(t); rej(e); });
+    });
+  }
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
 
   /* ---------- db wrapper: same shape the app already uses ---------- */
@@ -201,7 +208,7 @@
       '<button type="button" class="auth-link" id="hhOut">Sign out</button></div>',
       function (el) {
         var err = el.querySelector('#hhErr'), go = el.querySelector('#hhGo');
-        var fail = function (e) { err.textContent = (e && /permission-denied/.test(e.code || '')) ? 'Firebase refused that. Make sure the rules from firestore.rules are published.' : (e && (e.message || e.code)) || 'Something went wrong.'; try { console.error('Finlog household error', e); } catch (x) {} go.disabled = false; };
+        var fail = function (e) { err.textContent = (e && /permission-denied/.test(e.code || '')) ? 'Firebase refused that. Make sure the rules from firestore.rules are published.' : (e && /unavailable|failed-precondition|not-found/.test(e.code || '')) ? DB_HINT : (e && (e.message || e.code)) || 'Something went wrong.'; try { console.error('Finlog household error', e); } catch (x) {} go.disabled = false; };
         el.querySelector('#hhToggle').onclick = function () { showHousehold(sdk, auth, fs, user, finish, join ? 'create' : 'join'); };
         el.querySelector('#hhOut').onclick = function () { sdk.signOut(auth); };
         el.querySelector('#hhForm').addEventListener('submit', function (ev) {
@@ -210,12 +217,12 @@
           if (join) {
             var code = (el.querySelector('#hhCode').value || '').trim().toUpperCase();
             if (!code) { err.textContent = 'Enter the invite code.'; go.disabled = false; return; }
-            sdk.getDoc(sdk.doc(fs, 'invites/' + code)).then(function (s) {
+            within(sdk.getDoc(sdk.doc(fs, 'invites/' + code)), 15000).then(function (s) {
               if (!s.exists()) throw { message: 'That invite code was not found.' };
               var hid = s.data().hid, b = sdk.writeBatch(fs);
               b.set(sdk.doc(fs, 'households/' + hid + '/members/' + user.uid), Object.assign({ role: 'member', code: code }, member));
               b.set(sdk.doc(fs, 'users/' + user.uid), { hid: hid });
-              return b.commit().then(function () { finish(hid); });
+              return within(b.commit(), 15000).then(function () { finish(hid); });
             }).catch(fail);
           } else {
             var name = (el.querySelector('#hhName').value || '').trim() || 'My fish tanks';
@@ -225,7 +232,7 @@
             b2.set(sdk.doc(fs, 'households/' + hid + '/members/' + user.uid), Object.assign({ role: 'owner', code: code2 }, member));
             b2.set(sdk.doc(fs, 'invites/' + code2), { hid: hid });
             b2.set(sdk.doc(fs, 'users/' + user.uid), { hid: hid });
-            b2.commit().then(function () { return doImport ? importLocal(sdk, fs, hid).catch(function () {}) : null; }).then(function () { finish(hid); }).catch(fail);
+            within(b2.commit(), 15000).then(function () { return doImport ? importLocal(sdk, fs, hid).catch(function () {}) : null; }).then(function () { finish(hid); }).catch(fail);
           }
         });
       });
@@ -270,7 +277,7 @@
         sdk.onAuthStateChanged(auth, function (user) {
           if (settled) { if (!user) location.reload(); return; }
           if (!user) { showSignIn(sdk, auth, 'signin'); return; }
-          sdk.getDoc(sdk.doc(fs, 'users/' + user.uid)).then(function (s) {
+          within(sdk.getDoc(sdk.doc(fs, 'users/' + user.uid)), 12000).then(function (s) {
             if (s.exists() && s.data().hid) return withHousehold(user, s.data().hid);
             showHousehold(sdk, auth, fs, user, function (hid) { withHousehold(user, hid); }, 'create');
           }).catch(function () {
