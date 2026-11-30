@@ -57,5 +57,6 @@ AI photo identification and pairing advice need the Claude runtime and are hidde
 | `firestore.rules` | Firestore security rules to publish in the Firebase console |
 | `FIREBASE_SETUP.md` | Step-by-step database setup |
 | `manifest.webmanifest`, `sw.js` | Installable web app and alert delivery |
-| `favicon.svg`, `icon-*.png`, `apple-touch-icon.png` | Pixel fish icons |
+| `favicon.ico`, `favicon-*.png`, `favicon.svg` | Browser tab icons |
+| `icon-192.png`, `icon-512.png`, `icon-maskable-512.png`, `apple-touch-icon.png` | App icons for the home screen (Android, iPhone and desktop installs) |
 | `vercel.json` | Clean URLs and basic security headers |
