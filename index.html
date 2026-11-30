@@ -8,6 +8,12 @@
 <meta property="og:title" content="Betta Finlog">
 <meta property="og:description" content="Feedings, water tests, health notes, breeding and fry schedules for your bettas.">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Finlog">
 <style>
 /* Page reset (the Claude viewer supplies this when the page runs as an artifact) */
 :root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -432,6 +438,38 @@ body[data-tab="guide"] #fishbar,body[data-tab="guide"] #tankPanel{display:none}
 .tile-head .btn,.tile-head .btn.sm{width:auto}
 .odot{margin-left:6px;vertical-align:middle}
 .hero .odot{margin-left:8px}
+
+/* Home masthead */
+body[data-tab="home"] .brand{display:none}
+body[data-tab="home"] .top{grid-template-areas:"sync sync";grid-template-columns:1fr}
+body[data-tab="home"] .sync{justify-self:end;padding-bottom:0}
+@media (min-width:680px){body[data-tab="home"] .top{grid-template-columns:1fr auto;grid-template-areas:"sync prefs"}body[data-tab="home"] .sync{justify-self:start}}
+.mast{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;padding:2px 2px 0}
+.mast-text{min-width:0;display:flex;flex-direction:column;gap:2px}
+.mast-kicker{font-size:.85rem;color:var(--muted);display:inline-flex;align-items:center}
+.mast-title{font-family:var(--font-head);font-weight:500;font-size:clamp(3rem,13vw,4.8rem);line-height:.95;letter-spacing:.01em;margin:2px 0 6px}
+.datetile{flex:none;width:78px;border:2px solid var(--fg);border-radius:14px;overflow:hidden;text-align:center;background:var(--surface);box-shadow:3px 3px 0 var(--fg)}
+.dt-mon{display:block;background:var(--fg);color:var(--bg);font-family:var(--font-head);font-size:.85rem;letter-spacing:.12em;padding:2px 0}
+.dt-day{display:block;font-family:var(--font-head);font-weight:500;font-size:2.4rem;line-height:1.1;padding-top:2px}
+.dt-wd{display:block;font-size:.7rem;letter-spacing:.14em;color:var(--muted);padding-bottom:5px}
+.parade{display:block;width:100%;height:132px;border-radius:22px;image-rendering:pixelated;image-rendering:crisp-edges;image-rendering:pixelated;border:1px solid var(--line)}
+
+/* Notification bell: always top right */
+.bell{grid-area:bell;position:relative;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--surface);color:var(--fg);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
+.bell:hover{background:var(--surface2)}
+.bell-badge{position:absolute;top:-5px;right:-5px;min-width:21px;height:21px;border-radius:11px;background:var(--fg);color:var(--bg);font-size:.72rem;font-weight:600;display:flex;align-items:center;justify-content:center;padding:0 5px;border:2px solid var(--bg);line-height:1}
+.top{grid-template-columns:1fr auto auto;grid-template-areas:"brand sync bell";align-items:center;gap:10px 12px}
+body[data-tab="home"] .top{grid-template-columns:1fr auto auto;grid-template-areas:"brand sync bell"}
+.sync{justify-self:end;padding-bottom:0}
+body[data-tab="home"] .sync{justify-self:end;padding-bottom:0}
+@media (min-width:760px){
+  .top{grid-template-columns:1fr auto auto auto;grid-template-areas:"brand sync prefs bell"}
+  body[data-tab="home"] .top{grid-template-columns:auto 1fr auto auto;grid-template-areas:"sync . prefs bell"}
+  body[data-tab="home"] .sync{justify-self:start}
+}
+input[type=time]{width:100%;min-height:42px;padding:8px 12px;border-radius:10px;border:1px solid transparent;background:var(--surface2);color:var(--fg);font:inherit}
+.nopts{display:grid;grid-template-columns:1fr 1fr;gap:6px 12px}
+@media (max-width:420px){.nopts{grid-template-columns:1fr}}
 </style>
 
 </head>
@@ -461,6 +499,7 @@ body[data-tab="guide"] #fishbar,body[data-tab="guide"] #tankPanel{display:none}
       <button type="button" data-act="unit" data-v="C" aria-pressed="false">°C</button>
     </div>
     </div>
+    <button type="button" class="bell" id="bellBtn" data-act="notif" aria-label="Notifications"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 17h12l-1.5-2v-5a4.5 4.5 0 0 0-9 0v5z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg><b class="bell-badge" hidden></b></button>
   </header>
   <nav class="fishbar" id="fishbar" aria-label="Fish"></nav>
   <section class="tank-panel" id="tankPanel" aria-label="Live tank">
@@ -739,7 +778,7 @@ sizeTank();requestAnimationFrame(loop);
 let rafId=0;
 const schedule=()=>{if(rafId)return;rafId=requestAnimationFrame(()=>{rafId=0;renderAll({soft:true})})};
 let viewKey='';
-function renderAll(o){document.body.dataset.tab=S.tab;renderTop();renderFishbar();renderTank();renderTabs();renderView(o&&o.soft);maybeHidePreloader();}
+function renderAll(o){document.body.dataset.tab=S.tab;renderTop();renderFishbar();renderTank();renderTabs();renderView(o&&o.soft);renderBell();maybeHidePreloader();}
 
 function renderTop(){
   $('#dateline').textContent=new Date().toLocaleDateString(undefined,{month:'short',day:'numeric'});
@@ -1466,11 +1505,11 @@ function fryTasks(){
   for(const p of S.breed){
     const sc=frySched(p);if(!sc)continue;
     const nm=bName(p);
-    if(sc.mode==='eggs'){if(now>=p.spawnAt+DAY)out.todo.push(['warn','Eggs due to hatch: '+nm]);continue;}
+    if(sc.mode==='eggs'){if(now>=p.spawnAt+DAY)out.todo.push(['warn','Eggs due to hatch: '+nm,'hatch:'+p.id+':'+startOfDay(now),'breeding']);continue;}
     if(sc.mode==='yolk')continue;
-    const sv=frySurvival(p);if(sv&&sv.cur>=1&&!sv.curRecorded)out.todo.push(['warn','Count fry ('+nm+'): week '+sv.cur+' not recorded']);
-    if(sc.due)out.todo.push(['warn','Feed fry ('+nm+'): '+sc.fed+' of '+sc.perDay+' today']);
-    if(sc.waterDue)out.todo.push(['warn','Fry water change due ('+nm+')']);
+    const sv=frySurvival(p);if(sv&&sv.cur>=1&&!sv.curRecorded)out.todo.push(['warn','Count fry ('+nm+'): week '+sv.cur+' not recorded','count:'+p.id+':'+sv.cur,'breeding']);
+    if(sc.due)out.todo.push(['warn','Feed fry ('+nm+'): '+sc.fed+' of '+sc.perDay+' today','fry:'+p.id+':'+startOfDay(now)+':'+sc.expected,'breeding']);
+    if(sc.waterDue)out.todo.push(['warn','Fry water change due ('+nm+')','frywater:'+p.id+':'+startOfDay(now),'breeding']);
     out.cards+='<div class="tile span2"><div class="card-head"><span class="label">Fry feeding</span><span class="pill '+(sc.due?'bad':'ok')+'">'+(sc.due?'Due now':'On track')+'</span></div>'+
       '<div class="big num">'+sc.fed+' of '+sc.perDay+'</div><p class="muted small">'+esc(nm)+' · day '+sc.age+' · '+esc(sc.ph.name)+'</p>'+slotChips(sc)+'<p class="small">'+esc(sc.ph.food)+'</p>'+
       (S.canWrite?'<button type="button" class="btn" data-act="fry-fed" data-id="'+esc(p.id)+'">Log fry feeding</button>':'')+'</div>';
@@ -1705,14 +1744,14 @@ function avatarURL(f){
   return avCache[key]=c.toDataURL();
 }
 function attention(){
-  const items=[];
+  const items=[],day=startOfDay(Date.now());
   for(const f of S.fish){
     const c=careState(f),w=dueInfo(c.wDays,c.wEvery,''),t=dueInfo(c.tDays,c.tEvery,'');
-    if(c.feedsToday===0)items.push({f,text:'Not fed yet today',tone:'warn',btn:'Feed',act:'home-feed'});
-    if(c.water&&(w.tone==='bad'||w.tone==='warn'))items.push({f,text:'Water change: '+w.txt.toLowerCase(),tone:w.tone,btn:'Log',act:'home-water'});
-    if(c.test&&(t.tone==='bad'||t.tone==='warn'))items.push({f,text:'Water test: '+t.txt.toLowerCase(),tone:t.tone,btn:'Log',act:'home-test'});
+    if(c.feedsToday===0)items.push({f,text:'Not fed yet today',tone:'warn',btn:'Feed',act:'home-feed',cat:'feeding',key:'feed:'+f.id+':'+day});
+    if(c.water&&(w.tone==='bad'||w.tone==='warn'))items.push({f,text:'Water change: '+w.txt.toLowerCase(),tone:w.tone,btn:'Log',act:'home-water',cat:'water',key:'water:'+f.id+':'+day});
+    if(c.test&&(t.tone==='bad'||t.tone==='warn'))items.push({f,text:'Water test: '+t.txt.toLowerCase(),tone:t.tone,btn:'Log',act:'home-test',cat:'test',key:'test:'+f.id+':'+day});
   }
-  for(const x of fryTasks().todo)items.push({f:null,text:x[1],tone:x[0],btn:'Open',act:'tab',v:'breeding'});
+  for(const x of fryTasks().todo)items.push({f:null,text:x[1],tone:x[0],btn:'Open',act:'tab',v:'breeding',cat:'breeding',key:x[2]||x[1]});
   return items;
 }
 function homeRow(it){
@@ -1724,7 +1763,10 @@ function viewHome(){
   const now=new Date(),hr=now.getHours(),W=S.canWrite;
   const greet=hr<5?'Good night':hr<12?'Good morning':hr<18?'Good afternoon':'Good evening';
   const att=attention(),n=S.fish.length,shown=S.attAll?att:att.slice(0,4);
-  const hero='<section class="hero"><span class="muted small">'+esc(now.toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'}))+'<i class="odot"></i></span><h2 class="pix">'+greet+'</h2><p class="muted">'+n+' fish · '+(att.length?att.length+(att.length===1?' thing':' things')+' to do':'all caught up')+'</p></section>';
+  const mon=now.toLocaleDateString(undefined,{month:'short'}).toUpperCase(),dayN=now.getDate(),wd=now.toLocaleDateString(undefined,{weekday:'short'}).toUpperCase();
+  const hero='<section class="mast"><div class="mast-text"><span class="mast-kicker">'+esc(now.toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'}))+'<i class="odot"></i></span><h2 class="mast-title">Finlog</h2><p class="muted">'+greet+' · '+n+(n===1?' fish':' fish')+' · '+(att.length?att.length+(att.length===1?' thing':' things')+' to do':'all caught up')+'</p></div>'+
+    '<div class="datetile" role="img" aria-label="Today is '+esc(now.toDateString())+'"><span class="dt-mon">'+esc(mon)+'</span><b class="dt-day">'+dayN+'</b><span class="dt-wd">'+esc(wd)+'</span></div></section>'+
+    '<canvas id="parade" class="parade" aria-label="Your fish swimming in a pixel tank"></canvas>';
   const attHtml='<section class="panel"><div class="panel-head"><h2>Needs attention</h2>'+(att.length?'<span class="pill warn">'+att.length+'</span>':'')+'</div>'+
     (att.length?'<div class="atts">'+shown.map(homeRow).join('')+'</div>'+(att.length>4?'<button type="button" class="btn sm" data-act="att-more" style="align-self:flex-start">'+(S.attAll?'Show fewer':'Show '+(att.length-4)+' more')+'</button>':''):'<div class="allgood">'+ic('check',24)+'<div><b>All caught up</b><p class="muted small">Everyone is fed and on schedule.</p></div></div>')+'</section>';
   const cards=S.fish.map(f=>{
@@ -1787,6 +1829,144 @@ function moreMenu(){
     sh=>{sh.querySelector('#more-sync').textContent=$('#sync').textContent;},{cls:'bottom'});
 }
 
+
+/* home parade: every fish swimming in one pixel strip */
+const PD={cv:null,x:null,ents:{},w:0,h:0,cell:3,last:0};
+function paradeInit(cv){
+  const r=cv.getBoundingClientRect(),w=Math.max(200,r.width),h=Math.max(90,r.height);
+  const cell=Math.min(4,Math.max(3,Math.round(w/130)));
+  const gw=Math.round(w/cell),gh=Math.round(h/cell);
+  cv.width=gw;cv.height=gh;
+  const sx=PD.w?gw/PD.w:1;
+  Object.keys(PD.ents).forEach(id=>{PD.ents[id].x*=sx;});
+  PD.cv=cv;PD.x=cv.getContext('2d');PD.w=gw;PD.h=gh;PD.cell=cell;
+}
+function paradeFrame(ts){
+  const cv=document.getElementById('parade');
+  if(cv&&cv.isConnected&&document.body.dataset.tab==='home'&&S.fish.length){
+    if(PD.cv!==cv)paradeInit(cv);
+    const dt=Math.min(.05,((ts||0)-PD.last)/1000||.016);PD.last=ts||0;
+    paradeDraw(dt,ts||0);
+  }
+  if(reduceMq.matches)setTimeout(()=>requestAnimationFrame(paradeFrame),1000);else requestAnimationFrame(paradeFrame);
+}
+function paradeDraw(dt,now){
+  const gw=PD.w,gh=PD.h,x=PD.x,still=reduceMq.matches;
+  const R=(a,b,w,h,c)=>{x.fillStyle=c;x.fillRect(Math.round(a),Math.round(b),w,h)};
+  const top='#d3f1fb',bot='#4a9cc6',sh=Math.max(3,Math.round(gh*.1)),base=gh-sh;
+  const ids=S.fish.slice(0,8).map(f=>f.id);
+  Object.keys(PD.ents).forEach(id=>{if(ids.indexOf(id)<0)delete PD.ents[id];});
+  ids.forEach((id,i)=>{if(!PD.ents[id])PD.ents[id]={x:20+((i*47)%Math.max(30,gw-40)),y:.28+((i*37)%50)/100,dir:i%2?-1:1,sp:5+((i*3)%6),ph:i*1.3};});
+  for(let i=0;i<6;i++){const y0=Math.floor(gh*i/6),y1=Math.floor(gh*(i+1)/6);R(0,y0,gw,y1-y0,mix(top,bot,i/5));}
+  R(0,0,gw,1,'#ffffff');
+  const plant=(gx,hh,c1,c2)=>{for(let s2=-1;s2<=1;s2++)for(let y=0;y<hh-Math.abs(s2)*3;y++){const sway=Math.round(Math.sin(now/1400+gx*.3+y*.18+s2)*1.4*(y/hh));R(gx+s2*2+sway+s2*Math.round(y/6),base-1-y,1,1,y%5===4?c2:c1);}};
+  plant(Math.round(gw*.08),Math.round(gh*.4),'#3a9150','#66bb6c');plant(Math.round(gw*.93),Math.round(gh*.46),'#66bb6c','#3a9150');plant(Math.round(gw*.5),Math.round(gh*.22),'#3a9150','#66bb6c');
+  S.fish.slice(0,8).forEach(f=>{
+    const e=PD.ents[f.id];if(!e)return;
+    if(!still){e.x+=e.dir*e.sp*dt;if(e.x>gw-16){e.x=gw-16;e.dir=-1;}if(e.x<16){e.x=16;e.dir=1;}e.ph+=dt*(2.2+e.sp*.25);}
+    const fem=f.sex==='Female',base2=TAIL_SHAPES[f.tailType]||{len:12,spread:7};
+    const gy=Math.round(e.y*(base-18)+10+Math.sin(e.ph*.7)*1.2);
+    paintSprite(R,Math.round(e.x),gy,e.dir,still?.8:e.ph,{body:colorHex(f.color),fin:f.color2?colorHex(f.color2):colorHex(f.color),
+      tail:fem?{len:Math.max(5,Math.round(base2.len*.6)),spread:Math.max(3.5,base2.spread*.6),split:base2.split}:base2,fs:fem?.6:1,pat:f.pattern,female:fem});
+  });
+  R(0,base,gw,sh,'#dcc48f');R(0,base,gw,1,'#efe0b4');
+  for(let n=0;n<gw;n++){const h=(n*7+13)%11;if(h<3)R(n,base+1+(h%3),1,1,['#b89a62','#a8864f','#c9ae78'][h]);}
+}
+requestAnimationFrame(paradeFrame);
+
+
+/* ---------- notifications: bell, in-app list, device alerts, calendar reminders ---------- */
+const NCATS=[['feeding','Feeding'],['water','Water changes'],['test','Water tests'],['breeding','Breeding and fry']];
+function notifPrefs(){
+  let p={};try{p=JSON.parse(lsGet('finlog.notif','{}'))||{};}catch(e){}
+  return {on:!!p.on,cats:Object.assign({feeding:true,water:true,test:true,breeding:true},p.cats||{}),feedTimes:Array.isArray(p.feedTimes)&&p.feedTimes.length===2?p.feedTimes:['08:00','19:00']};
+}
+const saveNotifPrefs=p=>lsSet('finlog.notif',JSON.stringify(p));
+const notifSupported=()=>typeof Notification!=='undefined';
+function notifItems(){const p=notifPrefs();return attention().filter(it=>p.cats[it.cat]!==false);}
+function renderBell(){
+  const b=$('#bellBtn');if(!b)return;
+  const n=S.fish.length?notifItems().length:0,bd=b.querySelector('.bell-badge');
+  bd.textContent=n>9?'9+':String(n);bd.hidden=!n;
+  b.setAttribute('aria-label','Notifications'+(n?', '+n+' to do':''));
+}
+async function showNotif(title,body,tag){
+  try{
+    const reg=('serviceWorker' in navigator)?await navigator.serviceWorker.getRegistration():null;
+    if(reg&&reg.showNotification){await reg.showNotification(title,{body,tag,icon:'icon-192.png',badge:'icon-192.png',data:{url:'./#home'}});return true;}
+  }catch(e){}
+  try{new Notification(title,{body,tag,icon:'icon-192.png'});return true;}catch(e){return false;}
+}
+function notifyCheck(){
+  const p=notifPrefs();
+  if(!p.on||!notifSupported()||Notification.permission!=='granted'||!S.loaded.fish)return;
+  if(document.visibilityState==='visible')return;
+  const h=new Date().getHours();
+  if(h>=22||h<7)return;
+  let sent={};try{sent=JSON.parse(lsGet('finlog.notified','{}'))||{};}catch(e){}
+  const now=Date.now(),first=parseInt((p.feedTimes[0]||'08:00').split(':')[0],10)||8;
+  const fresh=notifItems().filter(it=>!sent[it.key]&&!(it.cat==='feeding'&&h<first));
+  if(!fresh.length)return;
+  fresh.forEach(it=>{sent[it.key]=now;});
+  Object.keys(sent).forEach(k=>{if(now-sent[k]>3*DAY)delete sent[k];});
+  lsSet('finlog.notified',JSON.stringify(sent));
+  showNotif('Finlog: '+fresh.length+(fresh.length===1?' thing':' things')+' to do',fresh.slice(0,3).map(it=>(it.f?it.f.name+': ':'')+it.text).join('\n'),'finlog-due');
+}
+function notifPanel(){
+  const items=notifItems(),p=notifPrefs(),sup=notifSupported(),perm=sup?Notification.permission:'unsupported';
+  const ios=/iP(hone|ad|od)/.test(navigator.userAgent)&&!((window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches)||navigator.standalone);
+  let status;
+  if(!sup)status=ios?'On iPhone and iPad, alerts only work after you add Finlog to your Home Screen.':'This browser can\u2019t show alerts. The bell and calendar reminders still work.';
+  else if(perm==='denied')status='Alerts are blocked for this site in your browser settings.';
+  else if(p.on&&perm==='granted')status='Alerts are on for this device.';
+  else status='Alerts are off on this device.';
+  const list=items.length?'<div class="atts">'+items.map(homeRow).join('')+'</div>':'<div class="allgood">'+ic('check',24)+'<div><b>All caught up</b><p class="muted small">Nothing is due right now.</p></div></div>';
+  const control=(sup&&perm!=='denied')?(p.on&&perm==='granted'?'<div class="chips"><button type="button" class="btn sm" data-act="notif-test">Send a test alert</button><button type="button" class="btn sm" data-act="notif-off">Turn off</button></div>':'<button type="button" class="btn primary" data-act="notif-on">Turn on alerts</button>'):'';
+  const cats=NCATS.map(c=>'<label class="opt"><input type="checkbox" data-cat="'+c[0]+'"'+(p.cats[c[0]]!==false?' checked':'')+'> '+c[1]+'</label>').join('');
+  const html=list+
+    '<div class="fld"><span class="lab">Alerts on this device</span><p class="small muted">'+esc(status)+'</p>'+control+
+      (ios&&!sup?'<p class="hint">Open the Share menu, choose Add to Home Screen, then open Finlog from your Home Screen and turn alerts on there.</p>':'')+'</div>'+
+    '<div class="fld"><span class="lab">Tell me about</span><div class="nopts">'+cats+'</div></div>'+
+    '<div class="grid2">'+fld('nf-t1','Morning feeding','<input id="nf-t1" type="time" value="'+esc(p.feedTimes[0])+'">')+fld('nf-t2','Evening feeding','<input id="nf-t2" type="time" value="'+esc(p.feedTimes[1])+'">')+'</div>'+
+    '<div class="fld"><span class="lab">Works even when the app is closed</span><p class="small muted">Add your feeding, water change and test schedule to your calendar. Any phone or computer will alert you, whether or not Finlog is open.</p><button type="button" class="btn" data-act="notif-ics">Add to my calendar</button></div>'+
+    '<p class="hint">Alerts on this device appear while Finlog is open in the background, between 7am and 10pm. Calendar reminders are the way to get alerts when it is fully closed.</p>';
+  openSheet('Notifications',html,sh=>{
+    sh.querySelectorAll('input[data-cat]').forEach(i=>i.addEventListener('change',()=>{const q=notifPrefs();q.cats[i.dataset.cat]=i.checked;saveNotifPrefs(q);renderBell();}));
+    ['nf-t1','nf-t2'].forEach((id,n)=>sh.querySelector('#'+id).addEventListener('change',e=>{const q=notifPrefs();if(e.target.value)q.feedTimes[n]=e.target.value;saveNotifPrefs(q);}));
+  },{cls:'bottom'});
+}
+async function saveFile(name,text,type){
+  try{
+    const dl=(window.claude&&window.claude.use)?await window.claude.use('downloads'):null;
+    if(dl&&dl.save){await dl.save({filename:name,data:text});return true;}
+  }catch(e){}
+  const url=URL.createObjectURL(new Blob([text],{type:type||'text/plain'}));
+  const a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),4000);return true;
+}
+function icsText(){
+  const p=notifPrefs(),pad=n=>String(n).padStart(2,'0'),now=new Date();
+  const L=(d,hhmm)=>d.getFullYear()+pad(d.getMonth()+1)+pad(d.getDate())+'T'+hhmm.replace(':','')+'00';
+  const stamp=new Date().toISOString().replace(/[-:]/g,'').replace(/\.\d+Z$/,'Z');
+  const E=t=>String(t).replace(/\\/g,'\\\\').replace(/;/g,'\;').replace(/,/g,'\\,').replace(/\n/g,'\\n');
+  const out=[],today=new Date(now.getFullYear(),now.getMonth(),now.getDate()),tomorrow=new Date(today.getTime()+DAY);
+  const add=(uid,summary,desc,start,hhmm,rrule)=>out.push(['BEGIN:VEVENT','UID:'+uid+'@betta-finlog','DTSTAMP:'+stamp,'DTSTART:'+L(start,hhmm),'DURATION:PT15M','RRULE:'+rrule,'SUMMARY:'+E(summary),'DESCRIPTION:'+E(desc),'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+E(summary),'TRIGGER:PT0S','END:VALARM','END:VEVENT'].join('\r\n'));
+  const nextAfter=(ts,every)=>{let d=new Date(startOfDay(ts)+every*DAY);if(d<tomorrow)d=tomorrow;return d;};
+  S.fish.forEach(f=>{
+    const c=careState(f);
+    if(p.cats.feeding)p.feedTimes.forEach((t,i)=>add('feed-'+f.id+'-'+i,'Feed '+f.name,'Two or three pellets. Log it in Finlog.',today,t,'FREQ=DAILY'));
+    if(p.cats.water)add('water-'+f.id,'Water change: '+f.name,'Change about 25-30% of the water and log it in Finlog.',c.water?nextAfter(c.water.ts,c.wEvery):tomorrow,'18:00','FREQ=DAILY;INTERVAL='+c.wEvery);
+    if(p.cats.test)add('test-'+f.id,'Water test: '+f.name,'Test pH, ammonia, nitrite and nitrate and log it in Finlog.',c.test?nextAfter(c.test.ts,c.tEvery):tomorrow,'18:30','FREQ=DAILY;INTERVAL='+c.tEvery);
+  });
+  if(p.cats.breeding)S.breed.forEach(b=>{
+    const sc=frySched(b);if(!sc||sc.mode!=='feed')return;
+    FRY_SLOTS[sc.perDay].forEach((h,i)=>add('fry-'+b.id+'-'+i,'Feed fry ('+bName(b)+')',sc.ph.food+'. Schedule for day '+sc.age+'; check Finlog for changes.',today,pad(h)+':00','FREQ=DAILY;COUNT=14'));
+    let d=new Date(today.getTime());d.setDate(d.getDate()+((new Date(b.hatchAt).getDay()-d.getDay()+7)%7||7));
+    add('count-'+b.id,'Count fry ('+bName(b)+')','Count the fry that are alive and record it in Finlog.',d,'18:00','FREQ=WEEKLY;COUNT=12');
+  });
+  return ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Betta Finlog//EN','CALSCALE:GREGORIAN','X-WR-CALNAME:Betta Finlog'].concat(out,['END:VCALENDAR']).join('\r\n')+'\r\n';
+}
+
 /* ---------- actions ---------- */
 async function quickFeed(force){
   const f=curFish();if(!f||!S.canWrite)return;
@@ -1810,21 +1990,31 @@ document.addEventListener('click',async e=>{
     case 'theme':setTheme(v);break;
     case 'unit':S.unit=v;lsSet('finlog.unit',v);renderAll();break;
     case 'pick':S.fishId=id;lsSet('finlog.fish',id);renderAll();break;
-    case 'tab':go(v);break;
+    case 'tab':closeSheet();go(v);break;
     case 'filter':S.filter=v;renderView();break;
     case 'chart':S.chartKey=v;renderView();break;
     case 'sym':S.symptoms.has(v)?S.symptoms.delete(v):S.symptoms.add(v);renderView();break;
     case 'add-fish':fishSheet();break;
     case 'add-menu':addMenu();break;
+    case 'notif':notifPanel();break;
+    case 'notif-on':{
+      if(!notifSupported()){toast('This browser can\u2019t show alerts.');break;}
+      let r;try{r=await Notification.requestPermission();}catch(e){r='denied';}
+      const np=notifPrefs();np.on=r==='granted';saveNotifPrefs(np);notifPanel();
+      if(r==='granted')showNotif('Alerts are on','Finlog will tell you when something is due.','finlog-welcome');
+      break;}
+    case 'notif-off':{const np=notifPrefs();np.on=false;saveNotifPrefs(np);notifPanel();break;}
+    case 'notif-test':{const ok=await showNotif('Finlog test alert','If you can see this, alerts work on this device.','finlog-test');toast(ok?'Test alert sent.':'Could not show an alert on this device.');break;}
+    case 'notif-ics':{await saveFile('betta-finlog-reminders.ics',icsText(),'text/calendar');toast('Calendar file ready. Open it to add the reminders.');break;}
     case 'att-more':S.attAll=!S.attAll;renderView();break;
     case 'more':moreMenu();break;
     case 'acct-copy':{const a=window.claude.account;try{await navigator.clipboard.writeText(a.code);toast('Invite code copied.');}catch(e){toast('Invite code: '+a.code);}break;}
     case 'acct-out':window.claude.account.signOut();break;
     case 'more-go':closeSheet();go(v);break;
     case 'open-fish':S.fishId=id;lsSet('finlog.fish',id);go('today');break;
-    case 'home-feed':S.fishId=id;lsSet('finlog.fish',id);renderAll();quickFeed();break;
-    case 'home-water':S.fishId=id;lsSet('finlog.fish',id);renderAll();waterSheet();break;
-    case 'home-test':S.fishId=id;lsSet('finlog.fish',id);renderAll();testSheet();break;
+    case 'home-feed':closeSheet();S.fishId=id;lsSet('finlog.fish',id);renderAll();quickFeed();break;
+    case 'home-water':closeSheet();S.fishId=id;lsSet('finlog.fish',id);renderAll();waterSheet();break;
+    case 'home-test':closeSheet();S.fishId=id;lsSet('finlog.fish',id);renderAll();testSheet();break;
     case 'am-feed':closeSheet();quickFeed();break;
     case 'am-water':waterSheet();break;
     case 'am-test':testSheet();break;
@@ -1910,6 +2100,7 @@ async function resolveNames(){
 }
 function onFirstLive(snap){if(!snap.metadata.fromCache){S.sync='live';clearTimeout(syncTimer);}}
 async function init(){
+  try{if('serviceWorker' in navigator&&window.claude&&(window.claude.standalone||window.claude.cloud))navigator.serviceWorker.register('sw.js').catch(()=>{});}catch(e){}
   plStart();applyTheme();readHash();renderAll();
   const cl=window.claude;
   if(!cl||!cl.use){S.noDb=true;renderAll();return;}
@@ -1931,7 +2122,8 @@ async function init(){
   },e=>{S.sync='error';schedule();});
   renderAll();
 }
-setInterval(()=>{if(S.loaded.fish&&!$('#sheetRoot').firstChild){renderTank();renderView(true);}},60000);
+setInterval(()=>{notifyCheck();if(S.loaded.fish&&!$('#sheetRoot').firstChild){renderTank();renderView(true);}},60000);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')notifyCheck();});
 init();
 })();
 </script>

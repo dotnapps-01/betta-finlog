@@ -39,6 +39,13 @@ There are two modes, chosen by `firebase-config.js`.
 
 AI photo identification and pairing advice need the Claude runtime and are hidden in both modes. The same `index.html` also runs as a Claude artifact, where `window.claude` provides a shared database, people and AI, and the two data-layer scripts do nothing.
 
+## Notifications and reminders
+
+- **Bell (top right):** shows how many things are due and opens a list with one-tap actions. It works in every browser.
+- **Alerts on this device:** turn on from the bell panel. Finlog uses the system notification API (through a service worker) while the app is open or running in the background, between 7am and 10pm. Desktop browsers and Android work directly. On iPhone and iPad, add Finlog to the Home Screen first (the site is an installable web app).
+- **Calendar reminders:** the bell panel can export an `.ics` file with repeating feeding, water change, water test, fry feeding and weekly fry count reminders. Any calendar app on any device then alerts you, even when Finlog is closed.
+- Alerts that arrive while the app is fully closed need a push server, which the free Firebase plan does not include. Calendar reminders cover that case.
+
 ## Files
 
 | File | Purpose |
@@ -49,5 +56,6 @@ AI photo identification and pairing advice need the Claude runtime and are hidde
 | `local-claude.js` | Browser-only data layer |
 | `firestore.rules` | Firestore security rules to publish in the Firebase console |
 | `FIREBASE_SETUP.md` | Step-by-step database setup |
-| `favicon.svg` | Pixel fish icon |
+| `manifest.webmanifest`, `sw.js` | Installable web app and alert delivery |
+| `favicon.svg`, `icon-*.png`, `apple-touch-icon.png` | Pixel fish icons |
 | `vercel.json` | Clean URLs and basic security headers |
