@@ -31,19 +31,23 @@ npx vercel --prod
 
 ## Where the data lives
 
-`local-claude.js` is a small data layer. Everything is stored in this browser's `localStorage` under the key `finlog.db.v1`:
+There are two modes, chosen by `firebase-config.js`.
 
-- Data is per browser and per device. It is not shared between people or synced between devices.
-- Clearing site data deletes it. Photos are resized and stored as data URLs, so the browser's storage limit (about 5 MB) applies.
-- AI photo identification and pairing advice need the Claude runtime and are hidden on a standalone site.
+**Browser-only (default).** While the config is empty, `local-claude.js` stores everything in this browser's `localStorage` under `finlog.db.v1`. Data is per browser and per device, clearing site data deletes it, and photos count against the browser's storage limit (about 5 MB).
 
-The same `index.html` also runs as a Claude artifact. There `window.claude` provides a shared database, people and AI, and `local-claude.js` does nothing.
+**Shared database.** Fill in `firebase-config.js` and follow [FIREBASE_SETUP.md](FIREBASE_SETUP.md). `cloud-claude.js` then adds sign-in, households with invite codes, and Cloud Firestore storage, so several people and devices share one set of data. The security rules are in `firestore.rules`.
+
+AI photo identification and pairing advice need the Claude runtime and are hidden in both modes. The same `index.html` also runs as a Claude artifact, where `window.claude` provides a shared database, people and AI, and the two data-layer scripts do nothing.
 
 ## Files
 
 | File | Purpose |
 | --- | --- |
 | `index.html` | The whole app: markup, styles and script |
-| `local-claude.js` | Browser-only database and user stand-in |
+| `firebase-config.js` | Your Firebase web config (empty means browser-only mode) |
+| `cloud-claude.js` | Firebase sign-in, households and Firestore data layer |
+| `local-claude.js` | Browser-only data layer |
+| `firestore.rules` | Firestore security rules to publish in the Firebase console |
+| `FIREBASE_SETUP.md` | Step-by-step database setup |
 | `favicon.svg` | Pixel fish icon |
 | `vercel.json` | Clean URLs and basic security headers |

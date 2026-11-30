@@ -15,6 +15,9 @@ body{margin:0;font:14px system-ui,-apple-system,"Segoe UI",sans-serif}
 img{max-width:100%}
 [hidden]{display:none!important}
 </style>
+<!-- Data layer: Firebase when firebase-config.js is filled in, otherwise this browser's localStorage -->
+<script src="firebase-config.js"></script>
+<script src="cloud-claude.js"></script>
 <script src="local-claude.js"></script>
 <title>Betta Finlog</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -447,6 +450,7 @@ body[data-tab="guide"] #fishbar,body[data-tab="guide"] #tankPanel{display:none}
     <div class="sync" id="sync" role="status"></div>
     <div class="prefs">
     <button type="button" class="btn primary add-desk" data-act="add-menu">+ Add</button>
+    <button type="button" class="btn" data-act="more" id="acctBtn" hidden>Account</button>
     <div class="seg" id="themeSeg" role="group" aria-label="Theme">
       <button type="button" data-act="theme" data-v="auto" aria-pressed="true">Auto</button>
       <button type="button" data-act="theme" data-v="light" aria-pressed="false">Light</button>
@@ -777,7 +781,7 @@ function renderTabs(){
 }
 function renderView(soft){
   const el=hostFor($('#view'));
-  if(S.noDb){el.innerHTML='<div class="empty"><h2>Shared data isn’t available</h2><p>Open this page while signed in to claude.ai to see and log care for your fish.</p></div>';viewKey='nodb';return;}
+  if(S.noDb){el.innerHTML='<div class="empty"><h2>Your data isn’t available</h2><p>Check your connection and reload the page. If it keeps happening, sign in again.</p></div>';viewKey='nodb';return;}
   if(!S.loaded.fish){el.innerHTML='<div class="skeleton"></div>';viewKey='load';return;}
   const f=curFish();
   if(!f){
@@ -1769,11 +1773,17 @@ function addMenu(){
     if(sel)sel.addEventListener('change',()=>{S.fishId=sel.value;lsSet('finlog.fish',S.fishId);renderAll();addMenu();});
   },{cls:'bottom'});
 }
+function acctHtml(){
+  const a=window.claude&&window.claude.account;if(!a)return '';
+  return '<div class="fld"><span class="lab">Household</span><div class="card" style="box-shadow:none;display:flex;flex-direction:column;gap:8px"><b>'+esc(a.householdName)+'</b><span class="muted small">Signed in as '+esc(a.email||a.name)+'</span>'+
+    (a.code?'<div class="tile-foot"><span class="muted small">Invite code</span><button type="button" class="btn sm" data-act="acct-copy">'+esc(a.code)+' · Copy</button></div>':'')+
+    '<button type="button" class="btn sm" data-act="acct-out" style="align-self:flex-start">Sign out</button></div></div>';
+}
 function moreMenu(){
   const row=(v,label,icon)=>'<button type="button" class="menu-row" data-act="more-go" data-v="'+v+'"><span class="mi">'+ic(icon,22)+'</span><b>'+label+'</b><span class="muted" style="margin-left:auto">'+ic('chev',18)+'</span></button>';
   const seg=(act,list,cur,label)=>'<div class="fld"><span class="lab">'+label+'</span><div class="seg" role="group" aria-label="'+label+'">'+list.map(x=>'<button type="button" data-act="'+act+'" data-v="'+x[0]+'" aria-pressed="'+(cur===x[0])+'">'+x[1]+'</button>').join('')+'</div></div>';
   openSheet('More','<div class="menu-list">'+row('health','Health','health')+row('breeding','Breeding','heart')+row('guide','Guide','book')+'</div>'+
-    seg('theme',[['auto','Auto'],['light','Light'],['dark','Dark']],S.theme,'Theme')+seg('unit',[['F','°F'],['C','°C']],S.unit,'Temperature unit')+'<p class="small muted" id="more-sync"></p>',
+    seg('theme',[['auto','Auto'],['light','Light'],['dark','Dark']],S.theme,'Theme')+seg('unit',[['F','°F'],['C','°C']],S.unit,'Temperature unit')+acctHtml()+'<p class="small muted" id="more-sync"></p>',
     sh=>{sh.querySelector('#more-sync').textContent=$('#sync').textContent;},{cls:'bottom'});
 }
 
@@ -1808,6 +1818,8 @@ document.addEventListener('click',async e=>{
     case 'add-menu':addMenu();break;
     case 'att-more':S.attAll=!S.attAll;renderView();break;
     case 'more':moreMenu();break;
+    case 'acct-copy':{const a=window.claude.account;try{await navigator.clipboard.writeText(a.code);toast('Invite code copied.');}catch(e){toast('Invite code: '+a.code);}break;}
+    case 'acct-out':window.claude.account.signOut();break;
     case 'more-go':closeSheet();go(v);break;
     case 'open-fish':S.fishId=id;lsSet('finlog.fish',id);go('today');break;
     case 'home-feed':S.fishId=id;lsSet('finlog.fish',id);renderAll();quickFeed();break;
@@ -1904,6 +1916,7 @@ async function init(){
   const [db,user,sample]=await Promise.all([cl.use('db'),cl.use('user'),cl.use('sample').catch(()=>null)]);
   if(!db){S.noDb=true;S.loaded.fish=true;renderAll();return;}
   S.db=db;S.user=user;S.sample=sample;
+  if(cl.account){const ab=$('#acctBtn');if(ab)ab.hidden=false;}
   if(sample){try{const lim=await sample.limits();S.canId=!!(lim&&lim.images);}catch(e){}}
   if(user){try{S.uid=await user.id()}catch(e){}try{const cw=await user.can('data.write');S.canWrite=cw!==false}catch(e){}}
   syncTimer=setTimeout(()=>{if(S.sync!=='live'){S.sync='stale';renderTop();}},10000);

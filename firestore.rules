@@ -1,0 +1,53 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+    function isMember(hid) {
+      return signedIn() &&
+        exists(/databases/$(database)/documents/households/$(hid)/members/$(request.auth.uid));
+    }
+
+    // Which household a signed-in person belongs to.
+    match /users/{uid} {
+      allow read, write: if signedIn() && request.auth.uid == uid;
+    }
+
+    // Invite codes. Looking up one code is allowed, listing them is not.
+    match /invites/{code} {
+      allow get: if signedIn();
+      allow create: if signedIn() &&
+        getAfter(/databases/$(database)/documents/households/$(request.resource.data.hid)).data.ownerUid == request.auth.uid;
+      allow delete: if signedIn() &&
+        get(/databases/$(database)/documents/households/$(resource.data.hid)).data.ownerUid == request.auth.uid;
+    }
+
+    match /households/{hid} {
+      allow read: if isMember(hid);
+      allow create: if signedIn() && request.resource.data.ownerUid == request.auth.uid;
+      allow update: if signedIn() && resource.data.ownerUid == request.auth.uid;
+
+      match /members/{uid} {
+        allow read: if isMember(hid);
+        // The owner adds themselves when creating the household. Anyone else needs a valid invite code.
+        allow create: if signedIn() && request.auth.uid == uid && (
+          getAfter(/databases/$(database)/documents/households/$(hid)).data.ownerUid == uid ||
+          get(/databases/$(database)/documents/invites/$(request.resource.data.code)).data.hid == hid
+        );
+        allow update: if signedIn() && request.auth.uid == uid;
+        allow delete: if signedIn() && (
+          request.auth.uid == uid ||
+          get(/databases/$(database)/documents/households/$(hid)).data.ownerUid == request.auth.uid
+        );
+      }
+
+      // The household's data.
+      match /{coll}/{docId} {
+        allow read, write: if isMember(hid) &&
+          coll in ['fish', 'logs', 'photos', 'breeding', 'breedevents'];
+      }
+    }
+  }
+}
