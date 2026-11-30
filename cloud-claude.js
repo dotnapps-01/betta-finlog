@@ -95,8 +95,29 @@
     '#authGate .auth-link{background:none;border:0;color:inherit;font:inherit;font-size:.9rem;text-decoration:underline;cursor:pointer;padding:8px 0;min-height:44px}' +
     '#authGate .auth-err{color:var(--fg,#000);font-size:.88rem;min-height:1.2em}' +
     '#authGate .auth-opt{display:flex;gap:8px;align-items:center;font-size:.9rem}' +
+    '#authGate button{-webkit-tap-highlight-color:transparent}' +
+    '#authGate .pw{position:relative}#authGate .pw input{padding-right:52px}' +
+    '#authGate .pw-eye{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:44px;height:44px;border:0;background:none;color:var(--muted,#6e6e6e);cursor:pointer;border-radius:10px;display:flex;align-items:center;justify-content:center;padding:0}' +
+    '#authGate .pw-eye:hover{color:var(--fg,#000)}' +
     '#authGate .auth-code{font-family:var(--font-head,monospace);font-size:1.6rem;letter-spacing:.12em}';
 
+  var EYE_ON = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
+  var EYE_OFF = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7c2 0 3.7.6 5.1 1.5M22 12s-3.5 7-10 7c-2 0-3.7-.6-5.1-1.5"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/><path d="M3 3l18 18"/></svg>';
+  function pwToggles(root) {
+    root.querySelectorAll('input[type=password]').forEach(function (input) {
+      var wrap = document.createElement('div'); wrap.className = 'pw';
+      input.parentNode.insertBefore(wrap, input); wrap.appendChild(input);
+      var b = document.createElement('button'); b.type = 'button'; b.className = 'pw-eye';
+      b.setAttribute('aria-label', 'Show password'); b.setAttribute('aria-pressed', 'false'); b.innerHTML = EYE_ON;
+      b.addEventListener('click', function () {
+        var show = input.type === 'password';
+        input.type = show ? 'text' : 'password';
+        b.setAttribute('aria-pressed', String(show)); b.setAttribute('aria-label', show ? 'Hide password' : 'Show password');
+        b.innerHTML = show ? EYE_OFF : EYE_ON;
+      });
+      wrap.appendChild(b);
+    });
+  }
   function gate(html, bind) {
     var el = document.getElementById('authGate');
     if (!el) {
@@ -106,7 +127,7 @@
       var app = document.querySelector('.app'); if (app) app.inert = true;
     }
     el.innerHTML = '<div class="auth-card"><div class="auth-brand" aria-hidden="true">Finlog</div>' + html + '</div>';
-    bind(el);
+    bind(el); pwToggles(el);
     var f = el.querySelector('input'); if (f) f.focus();
   }
   function closeGate() {
@@ -253,7 +274,21 @@
           var d = hh || {};
           var account = {
             uid: user.uid, name: user.displayName || '', email: user.email || '', householdId: hid, householdName: d.name || 'Household', code: d.code || '',
-            signOut: function () { return sdk.signOut(auth).then(function () { location.reload(); }); }
+            signOut: function () { return sdk.signOut(auth).then(function () { location.reload(); }); },
+            hasPassword: (user.providerData || []).some(function (p) { return p.providerId === 'password'; }),
+            changePassword: function (cur, next) {
+              var cred = sdk.EmailAuthProvider.credential(user.email, cur);
+              return sdk.reauthenticateWithCredential(user, cred).then(function () { return sdk.updatePassword(user, next); }).catch(function (e) {
+                var c = (e && e.code) || '';
+                var m = /invalid-credential|wrong-password|invalid-login/.test(c) ? 'Your current password is not right.'
+                  : /weak-password/.test(c) ? 'Use at least 6 characters for the new password.'
+                  : /too-many-requests/.test(c) ? 'Too many tries. Wait a few minutes and try again.'
+                  : /requires-recent-login/.test(c) ? 'For security, sign out and sign in again, then retry.'
+                  : /network/.test(c) ? 'No connection. Check your internet and try again.' : 'Could not change the password. Try again.';
+                var er = new Error(m); er.code = c; throw er;
+              });
+            },
+            sendReset: function () { return sdk.sendPasswordResetEmail(auth, user.email); }
           };
           if (window.claude) window.claude.account = account;
           var profiles = function (ids) {

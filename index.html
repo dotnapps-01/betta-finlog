@@ -20,6 +20,14 @@
 body{margin:0;font:14px system-ui,-apple-system,"Segoe UI",sans-serif}
 img{max-width:100%}
 [hidden]{display:none!important}
+
+.pw{position:relative}
+.pw input{padding-right:52px}
+.pw-eye{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:44px;height:44px;border:0;background:none;color:var(--muted);cursor:pointer;border-radius:10px;display:flex;align-items:center;justify-content:center;padding:0}
+.pw-eye:hover{color:var(--fg)}
+input[type=password]{width:100%;min-height:42px;padding:8px 12px;border-radius:10px;border:1px solid transparent;background:var(--surface2);color:var(--fg);font:inherit}
+.pw input[type=password],.pw input[type=text]{padding-right:52px}
+button{-webkit-tap-highlight-color:transparent}
 </style>
 <!-- Data layer: Firebase when firebase-config.js is filled in, otherwise this browser's localStorage -->
 <script src="firebase-config.js"></script>
@@ -1819,7 +1827,7 @@ function acctHtml(){
   const a=window.claude&&window.claude.account;if(!a)return '';
   return '<div class="fld"><span class="lab">Household</span><div class="card" style="box-shadow:none;display:flex;flex-direction:column;gap:8px"><b>'+esc(a.householdName)+'</b><span class="muted small">Signed in as '+esc(a.email||a.name)+'</span>'+
     (a.code?'<div class="tile-foot"><span class="muted small">Invite code</span><button type="button" class="btn sm" data-act="acct-copy">'+esc(a.code)+' · Copy</button></div>':'')+
-    '<button type="button" class="btn sm" data-act="acct-out" style="align-self:flex-start">Sign out</button></div></div>';
+    '<div class="chips">'+(a.changePassword?'<button type="button" class="btn sm" data-act="acct-pw">'+(a.hasPassword===false?'Set a password':'Change password')+'</button>':'')+'<button type="button" class="btn sm" data-act="acct-out">Sign out</button></div></div></div>';
 }
 function moreMenu(){
   const row=(v,label,icon)=>'<button type="button" class="menu-row" data-act="more-go" data-v="'+v+'"><span class="mi">'+ic(icon,22)+'</span><b>'+label+'</b><span class="muted" style="margin-left:auto">'+ic('chev',18)+'</span></button>';
@@ -1967,6 +1975,47 @@ function icsText(){
   return ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Betta Finlog//EN','CALSCALE:GREGORIAN','X-WR-CALNAME:Betta Finlog'].concat(out,['END:VCALENDAR']).join('\r\n')+'\r\n';
 }
 
+
+/* ---------- change password, with a show/hide eye on password fields ---------- */
+const EYE_ON='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
+const EYE_OFF='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7c2 0 3.7.6 5.1 1.5M22 12s-3.5 7-10 7c-2 0-3.7-.6-5.1-1.5"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/><path d="M3 3l18 18"/></svg>';
+function pwToggles(root){
+  root.querySelectorAll('.pw-eye').forEach(b=>{
+    const input=b.parentNode.querySelector('input');
+    b.addEventListener('click',()=>{
+      const show=input.type==='password';
+      input.type=show?'text':'password';
+      b.setAttribute('aria-pressed',String(show));
+      b.setAttribute('aria-label',show?'Hide password':'Show password');
+      b.innerHTML=show?EYE_OFF:EYE_ON;
+    });
+  });
+}
+function pwSheet(){
+  const a=window.claude&&window.claude.account;if(!a)return;
+  if(a.hasPassword===false){
+    openSheet('Set a password','<p>You sign in with Google, so this account has no password yet. We can email you a link to set one.</p><div class="row-end"><button type="button" class="btn" data-act="close-sheet">Cancel</button><button type="button" class="btn primary" data-act="pw-reset">Email me a link</button></div>',null,{cls:'bottom'});
+    return;
+  }
+  const f=(id,label,ac)=>fld(id,label,'<div class="pw"><input id="'+id+'" type="password" autocomplete="'+ac+'"><button type="button" class="pw-eye" aria-label="Show password" aria-pressed="false">'+EYE_ON+'</button></div>');
+  const html='<form>'+f('pw-cur','Current password','current-password')+f('pw-new','New password','new-password')+'<p class="hint" style="margin-top:-8px">At least 6 characters.</p>'+f('pw-new2','Confirm new password','new-password')+
+    '<p id="pw-err" role="alert" class="small" style="min-height:1.2em"></p>'+actions('Change password')+'</form>';
+  openSheet('Change password',html,sh=>{
+    pwToggles(sh);
+    const err=sh.querySelector('#pw-err');
+    onSubmit(sh,async()=>{
+      const cur=sh.querySelector('#pw-cur').value,nw=sh.querySelector('#pw-new').value,nw2=sh.querySelector('#pw-new2').value;
+      err.textContent='';
+      if(!cur){err.textContent='Enter your current password.';return false;}
+      if(nw.length<6){err.textContent='Use at least 6 characters for the new password.';return false;}
+      if(nw!==nw2){err.textContent='The new passwords do not match.';return false;}
+      if(nw===cur){err.textContent='Choose a password different from the current one.';return false;}
+      try{await a.changePassword(cur,nw);}catch(e){err.textContent=(e&&e.message)||'Could not change the password.';return false;}
+      toast('Password changed.');return true;
+    });
+  },{cls:'bottom'});
+}
+
 /* ---------- actions ---------- */
 async function quickFeed(force){
   const f=curFish();if(!f||!S.canWrite)return;
@@ -2010,6 +2059,8 @@ document.addEventListener('click',async e=>{
     case 'more':moreMenu();break;
     case 'acct-copy':{const a=window.claude.account;try{await navigator.clipboard.writeText(a.code);toast('Invite code copied.');}catch(e){toast('Invite code: '+a.code);}break;}
     case 'acct-out':window.claude.account.signOut();break;
+    case 'acct-pw':pwSheet();break;
+    case 'pw-reset':{try{await window.claude.account.sendReset();closeSheet();toast('Check your email for a link to set a password.');}catch(e){toast('Could not send the email. Try again.');}break;}
     case 'more-go':closeSheet();go(v);break;
     case 'open-fish':S.fishId=id;lsSet('finlog.fish',id);go('today');break;
     case 'home-feed':closeSheet();S.fishId=id;lsSet('finlog.fish',id);renderAll();quickFeed();break;
