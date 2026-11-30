@@ -92,14 +92,14 @@ button,input,select,textarea{font:inherit;color:inherit}
 
 /* buttons / chips / pills */
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:40px;padding:8px 16px;border-radius:10px;border:1px solid var(--line);background:var(--surface);cursor:pointer;font-weight:500;text-decoration:none}
-.btn:hover{background:var(--surface2)}
+@media (hover:hover){.btn:hover{background:var(--surface2)}}
 .btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
-.btn.primary:hover{filter:brightness(1.07)}
+@media (hover:hover){.btn.primary:hover{filter:brightness(1.07)}}
 .btn.danger{color:var(--bad);border-color:var(--bad)}
 .btn.sm{min-height:34px;padding:4px 12px;font-size:.88rem}
 .btn[disabled]{opacity:.55;cursor:default}
 .icon-btn{border:0;background:none;cursor:pointer;color:var(--muted);width:36px;height:36px;border-radius:8px;display:inline-flex;align-items:center;justify-content:center}
-.icon-btn:hover{background:var(--surface2);color:var(--fg)}
+@media (hover:hover){.icon-btn:hover{background:var(--surface2);color:var(--fg)}}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chip{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:6px 14px;cursor:pointer;font-size:.9rem;min-height:36px}
 .chip[aria-pressed="true"]{background:var(--accent-soft);border-color:var(--accent);color:var(--accent);font-weight:600}
@@ -268,7 +268,7 @@ body{background:var(--bg)}
 .tank-meta{border-top:1px solid var(--line)}
 
 .drop{display:flex;flex-direction:column;gap:6px;align-items:center;text-align:center;padding:28px 16px;border:1px dashed var(--muted);border-radius:16px;cursor:pointer;background:var(--surface2)}
-.drop:focus-within,.drop:hover{border-color:var(--fg)}
+@media (hover:hover){.drop:focus-within,.drop:hover{border-color:var(--fg)}}
 .sr{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden}
 .kv{display:grid;grid-template-columns:auto 1fr;gap:10px 14px;align-items:baseline}
 .bigimg.mid{max-height:220px}
@@ -405,7 +405,7 @@ body[data-tab="guide"] #fishbar,body[data-tab="guide"] #tankPanel{display:none}
 @keyframes sheetup{from{transform:translateY(28px);opacity:0}to{transform:none;opacity:1}}
 .menu-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .menu-item{display:flex;align-items:center;gap:12px;padding:12px;border:1px solid var(--line);border-radius:18px;background:var(--surface);color:var(--fg);text-align:left;cursor:pointer;min-height:68px;min-width:0;font:inherit}
-.menu-item:hover{background:var(--surface2)}
+@media (hover:hover){.menu-item:hover{background:var(--surface2)}}
 .menu-item b{display:block;font-size:.95rem;font-weight:600;line-height:1.25}
 .menu-item .sub{display:block;font-size:.78rem;color:var(--muted);line-height:1.3}
 .menu-item.primary{background:var(--fg);color:var(--bg);border-color:var(--fg)}
@@ -431,7 +431,7 @@ body[data-tab="guide"] #fishbar,body[data-tab="guide"] #tankPanel{display:none}
 .allgood .ic{flex:none}
 .fgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
 .fcard{display:flex;flex-direction:column;align-items:flex-start;gap:6px;padding:12px;border:1px solid var(--line);border-radius:20px;background:var(--surface);color:var(--fg);cursor:pointer;text-align:left;min-width:0;font:inherit}
-.fcard:hover{background:var(--surface2)}
+@media (hover:hover){.fcard:hover{background:var(--surface2)}}
 .avwrap{display:flex;align-items:center;justify-content:center;width:100%;background:var(--surface2);border-radius:14px;padding:10px}
 .avwrap .avatar{width:100%;max-width:128px;height:auto}
 .fname{font-size:1.25rem;line-height:1.1}
@@ -459,7 +459,7 @@ body[data-tab="home"] .sync{justify-self:end;padding-bottom:0}
 
 /* Notification bell: always top right */
 .bell{grid-area:bell;position:relative;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--surface);color:var(--fg);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
-.bell:hover{background:var(--surface2)}
+@media (hover:hover){.bell:hover{background:var(--surface2)}}
 .bell-badge{position:absolute;top:-5px;right:-5px;min-width:21px;height:21px;border-radius:11px;background:var(--fg);color:var(--bg);font-size:.72rem;font-weight:600;display:flex;align-items:center;justify-content:center;padding:0 5px;border:2px solid var(--bg);line-height:1}
 .top{grid-template-columns:1fr auto auto;grid-template-areas:"brand sync bell";align-items:center;gap:10px 12px}
 body[data-tab="home"] .top{grid-template-columns:1fr auto auto;grid-template-areas:"brand sync bell"}
@@ -508,10 +508,21 @@ input[type=time]{width:100%;min-height:42px;padding:8px 12px;border-radius:10px;
 .pw{position:relative}
 .pw input{padding-right:52px}
 .pw-eye{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:44px;height:44px;border:0;background:none;color:var(--muted);cursor:pointer;border-radius:10px;display:flex;align-items:center;justify-content:center;padding:0}
-.pw-eye:hover{color:var(--fg)}
+@media (hover:hover){.pw-eye:hover{color:var(--fg)}}
 input[type=password]{width:100%;min-height:42px;padding:8px 12px;border-radius:10px;border:1px solid transparent;background:var(--surface2);color:var(--fg);font:inherit}
 .pw input[type=password],.pw input[type=text]{padding-right:52px}
 button{-webkit-tap-highlight-color:transparent}
+
+/* Mobile stability: no sideways page drift, no pull-to-refresh bounce, steady text size, steady scrollers */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%;overscroll-behavior:none}
+body{touch-action:pan-y pinch-zoom;overscroll-behavior:none}
+.hm-stories,.hm-strip,.tscroll,.tabs,.fishbar{touch-action:pan-x pan-y pinch-zoom;overscroll-behavior-x:contain}
+.hm-strip{scroll-snap-type:x proximity}
+.hm-story,.hm-card,.btn,.chip,.nb,.fab,.bell,.menu-item,.menu-row,.fcard,.fishbtn,.tab,.pw-eye,.icon-btn{touch-action:manipulation}
+.nb,.fab,.bell,.btn,.chip,.menu-item,.menu-row,.hm-story{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.hm-stories{min-height:104px}
+.hm-next{min-height:210px}
+img,svg,canvas{-webkit-user-drag:none}
 </style>
 
 </head>
@@ -567,7 +578,10 @@ function setHTML(el,html){
   if(ae&&el.contains(ae)&&ae.dataset&&ae.dataset.act){
     sel='[data-act="'+ae.dataset.act+'"]'+(ae.dataset.v!=null?'[data-v="'+ae.dataset.v+'"]':'')+(ae.dataset.id!=null?'[data-id="'+ae.dataset.id+'"]':'');
   }
+  const keep=[].map.call(el.querySelectorAll('[data-keep]'),n=>n.scrollLeft),y=window.scrollY;
   el.innerHTML=html;el._h=html;
+  el.querySelectorAll('[data-keep]').forEach((n,i)=>{if(keep[i])n.scrollLeft=keep[i];});
+  if(Math.abs(window.scrollY-y)>2&&el.id==='view'&&!el._go)window.scrollTo(0,y);
   if(sel){try{const n=el.querySelector(sel);if(n)n.focus({preventScroll:true});}catch(e){}}
 }
 function hostFor(real){return{set innerHTML(v){setHTML(real,v)},set hidden(v){real.hidden=v}}}
@@ -1701,8 +1715,8 @@ const ic=(k,sz)=>'<svg class="ic" width="'+(sz||22)+'" height="'+(sz||22)+'" vie
 const BETTA_TIPS=['Bettas breathe air from the surface, so leave a gap between the water and the lid.','A betta’s stomach is about the size of its eye. Offer food in small amounts.','Test the water before you change it. Ammonia above 0 means change water now.','Match new water to the tank temperature within 1–2°F to avoid shock.','A leaf hammock near the surface gives your betta a place to rest.','Soft silk or live plants protect long fins. Run a stocking over decor to check for snags.','Vary the diet: pellets most days, with frozen or live treats a couple of times a week.','A steady 78–80°F matters more than a perfect pH. Keep the heater and thermometer honest.','Take a photo every month. Fin and colour changes are easy to spot over time.','Rinse filter media in old tank water, never straight from the tap.','A content, healthy male often builds a bubble nest.','If a betta clamps its fins, test the water first. It is the most common cause.'];
 
 function go(tab){
-  const run=()=>{S.tab=tab;if(location.hash!=='#'+tab)location.hash=tab;renderAll();window.scrollTo(0,0);};
-  try{if(document.startViewTransition&&!reduceMq.matches){document.startViewTransition(run);return;}}catch(e){}
+  const run=()=>{S.tab=tab;if(location.hash!=='#'+tab)location.hash=tab;const v=$('#view');v._go=true;renderAll();v._go=false;window.scrollTo(0,0);};
+  try{if(document.startViewTransition&&!reduceMq.matches&&!window.matchMedia('(pointer:coarse)').matches){document.startViewTransition(run);return;}}catch(e){}
   run();
 }
 function renderBottom(){
@@ -1846,7 +1860,7 @@ function viewHome(){
   const att=attention(),n=S.fish.length;
   const head='<section class="mast"><div class="mast-text"><span class="mast-kicker">'+esc(now.toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long'}))+'<i class="odot"></i></span><h2 class="mast-title">Finlog</h2><p class="muted">'+greet+' · '+(att.length?att.length+(att.length===1?' thing':' things')+' to do':'all caught up')+'</p></div></section>';
   const need={};att.forEach(it=>{if(it.f)need[it.f.id]=(need[it.f.id]||0)+1;});
-  const stories='<div class="hm-stories" role="group" aria-label="Your fish">'+S.fish.map(f=>{
+  const stories='<div class="hm-stories" data-keep role="group" aria-label="Your fish">'+S.fish.map(f=>{
     const k=need[f.id]||0,C=2*Math.PI*31,frac=k?Math.max(.2,1-k/3):1;
     return '<button type="button" class="hm-story" data-act="open-fish" data-id="'+esc(f.id)+'"><span class="sr"><svg viewBox="0 0 68 68" aria-hidden="true"><circle cx="34" cy="34" r="31" fill="none" stroke="var(--line)" stroke-width="3"/><circle cx="34" cy="34" r="31" fill="none" stroke="var(--fg)" stroke-width="3" stroke-dasharray="'+(C*frac).toFixed(1)+' '+C.toFixed(1)+'"/></svg><span class="av"><img src="'+avatarURL(f)+'" alt=""></span></span><span class="sn'+(k?' on':'')+'">'+esc(f.name)+'</span></button>';
   }).join('')+(W?'<button type="button" class="hm-story add" data-act="add-fish"><span class="sr"><span class="av">+</span></span><span class="sn muted">Add</span></button>':'')+'</div>';
@@ -1862,7 +1876,7 @@ function viewHome(){
   const wk=S.logs.filter(l=>l.ts>=Date.now()-7*DAY).length;
   const card=(label,big,sub)=>'<div class="hm-card"><span class="label">'+label+'</span><span class="big num">'+esc(big)+'</span><span class="small muted">'+esc(sub)+'</span></div>';
   const tn=temp?tone('tempF',temp.v):null;
-  const strip='<div class="hm-strip" tabindex="0" role="group" aria-label="Today at a glance">'+
+  const strip='<div class="hm-strip" data-keep tabindex="0" role="group" aria-label="Today at a glance">'+
     card('FED',fed+'/'+n,fed===n?'Everyone has eaten':(n-fed)+' still to feed')+
     card('WATER',soon===null?'—':(soon>=.5?Math.round(soon)+'d':'Due'),soon===null?'No changes logged':'Next water change')+
     card('TEMP',temp?fmtTemp(temp.v):'—',temp?(tn&&tn!=='ok'?toneWord[tn]:'In range')+' · '+temp.name:'No readings yet')+
