@@ -117,7 +117,11 @@
     if (/operation-not-allowed/.test(c)) return 'That sign-in method is not turned on in Firebase.';
     if (/too-many-requests/.test(c)) return 'Too many tries. Wait a few minutes and try again.';
     if (/network/.test(c)) return 'No connection. Check your internet and try again.';
-    return 'Something went wrong. Try again.';
+    if (/configuration-not-found|admin-restricted-operation/.test(c)) return 'Sign-in is not set up in Firebase yet. Open Authentication, click Get started, and enable Email/Password.';
+    if (/api-key-not-valid|invalid-api-key/.test(c)) return 'The Firebase API key in firebase-config.js is not valid.';
+    if (/app-not-authorized|requests-from-referer|referer-blocked/.test(c)) return 'This website is blocked by the API key settings in Google Cloud.';
+    try { console.error('Finlog sign-in error', e); } catch (x) {}
+    return 'Something went wrong' + (c ? ' (' + c + ')' : (e && e.message ? ' (' + e.message + ')' : '')) + '. Try again.';
   }
   var CODE_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
   function newCode() { var a = new Uint8Array(8); crypto.getRandomValues(a); return Array.prototype.map.call(a, function (b) { return CODE_CHARS[b % CODE_CHARS.length]; }).join(''); }
@@ -197,7 +201,7 @@
       '<button type="button" class="auth-link" id="hhOut">Sign out</button></div>',
       function (el) {
         var err = el.querySelector('#hhErr'), go = el.querySelector('#hhGo');
-        var fail = function (e) { err.textContent = (e && /permission-denied/.test(e.code || '')) ? 'Firebase refused that. Make sure the rules from firestore.rules are published.' : (e && e.message) || 'Something went wrong.'; go.disabled = false; };
+        var fail = function (e) { err.textContent = (e && /permission-denied/.test(e.code || '')) ? 'Firebase refused that. Make sure the rules from firestore.rules are published.' : (e && (e.message || e.code)) || 'Something went wrong.'; try { console.error('Finlog household error', e); } catch (x) {} go.disabled = false; };
         el.querySelector('#hhToggle').onclick = function () { showHousehold(sdk, auth, fs, user, finish, join ? 'create' : 'join'); };
         el.querySelector('#hhOut').onclick = function () { sdk.signOut(auth); };
         el.querySelector('#hhForm').addEventListener('submit', function (ev) {
