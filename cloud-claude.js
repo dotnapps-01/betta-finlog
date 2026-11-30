@@ -288,7 +288,8 @@
                 var er = new Error(m); er.code = c; throw er;
               });
             },
-            sendReset: function () { return sdk.sendPasswordResetEmail(auth, user.email); }
+            sendReset: function () { return sdk.sendPasswordResetEmail(auth, user.email); },
+            getIdToken: function () { return user.getIdToken(); }
           };
           if (window.claude) window.claude.account = account;
           var profiles = function (ids) {
@@ -327,6 +328,11 @@
   window.claude = {
     cloud: true,
     use: function (name) {
+      if (name === 'sample') {
+        var ai = window.FINLOG_AI;
+        if (!ai) return Promise.resolve(null);
+        return start().then(function () { return ai.status(); }).then(function (ok) { return ok ? ai.sample : null; }, function () { return null; });
+      }
       if (name !== 'db' && name !== 'user') return Promise.resolve(null);
       return start().then(function (c) { return c[name]; }, function () { return null; });
     }

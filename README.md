@@ -37,7 +37,7 @@ There are two modes, chosen by `firebase-config.js`.
 
 **Shared database.** Fill in `firebase-config.js` and follow [FIREBASE_SETUP.md](FIREBASE_SETUP.md). `cloud-claude.js` then adds sign-in, households with invite codes, and Cloud Firestore storage, so several people and devices share one set of data. The security rules are in `firestore.rules`.
 
-AI photo identification and pairing advice need the Claude runtime and are hidden in both modes. The same `index.html` also runs as a Claude artifact, where `window.claude` provides a shared database, people and AI, and the two data-layer scripts do nothing.
+AI photo identification and pairing advice run through `api/ai.js` and Google Gemini once a `GEMINI_API_KEY` is set in Vercel (see [AI_SETUP.md](AI_SETUP.md)). Without it the AI buttons stay hidden. The same `index.html` also runs as a Claude artifact, where `window.claude` provides a shared database, people and AI, and the two data-layer scripts do nothing.
 
 ## Notifications and reminders
 
@@ -57,6 +57,8 @@ AI photo identification and pairing advice need the Claude runtime and are hidde
 | `firestore.rules` | Firestore security rules to publish in the Firebase console |
 | `FIREBASE_SETUP.md` | Step-by-step database setup |
 | `manifest.webmanifest`, `sw.js` | Installable web app and alert delivery |
+| `api/ai.js`, `ai-client.js` | Gemini photo identification and advice (server function and browser helper) |
+| `AI_SETUP.md` | Steps to add the Gemini key |
 | `favicon.ico`, `favicon-*.png`, `favicon.svg` | Browser tab icons |
 | `icon-192.png`, `icon-512.png`, `icon-maskable-512.png`, `apple-touch-icon.png` | App icons for the home screen (Android, iPhone and desktop installs) |
 | `vercel.json` | Clean URLs and basic security headers |

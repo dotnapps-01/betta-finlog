@@ -1,0 +1,6 @@
+{
+  "name": "betta-finlog",
+  "private": true,
+  "description": "Betta Finlog: care log, health tracker and breeding planner for betta fish.",
+  "engines": { "node": ">=18" }
+}
