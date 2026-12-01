@@ -32,7 +32,7 @@ img{max-width:100%}
 <title>Betta Finlog</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Pixelify+Sans:wght@500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Outfit:wght@200;300;400;500&family=DM+Mono:wght@400;500&display=swap">
 <style>
 /* Layout: one calm column. A live tank sits on top of every tab; care cards, logs, health tools and a guide sit below it. */
 :root{
@@ -524,6 +524,175 @@ body{touch-action:pan-y pinch-zoom;overscroll-behavior:none}
 .hm-stories{min-height:104px}
 .hm-next{min-height:210px}
 img,svg,canvas{-webkit-user-drag:none}
+
+/* =====================================================================
+   Gradient theme: soft grain gradients that follow the fish's mood,
+   warm off-white sheets, thin Outfit numerals and DM Mono micro labels.
+   ===================================================================== */
+:root{
+  --bg:#f2efeb; --bg-top:#f2efeb; --surface:#fbfaf8; --surface2:#efece7; --fg:#1b1a1f; --muted:#5e5c65; --line:#e4e0da; --stage:#f2efeb;
+  --accent:#1b1a1f; --accent-ink:#ffffff; --accent-soft:#ebe7e2;
+  --glass:rgba(255,255,255,.58); --glass-line:rgba(255,255,255,.75);
+  --shadow:0 1px 0 rgba(255,255,255,.85) inset,0 12px 34px rgba(60,44,28,.08);
+  --font-head:'Outfit','Inter',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --font-mono:'DM Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --ga:#e8ecf3; --gb:#b6c8e0; --gc:#3d5f94; --on-g:#ffffff; --grain:.15;
+  --ok:#4e5a55; --ok-soft:#ebe7e2; --warn:#1b1a1f; --warn-soft:#1b1a1f; --bad:#1b1a1f; --bad-soft:#1b1a1f;
+  --odot:#ff7a2f;
+  --t-feed:#ff7a2f; --t-water:#4e7fd0; --t-test:#8f7ae0; --t-note:#a5a2a9; --t-health:#d64a2a;
+  --water1:#f6f6f7; --water2:#e6e7ec;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0e0f15; --bg-top:#0e0f15; --surface:#171821; --surface2:#20212c; --fg:#f1eff2; --muted:#9d9ba6; --line:#2a2b37; --stage:#0e0f15;
+  --accent:#f1eff2; --accent-ink:#14131a; --accent-soft:#252632;
+  --glass:rgba(255,255,255,.07); --glass-line:rgba(255,255,255,.14);
+  --shadow:0 1px 0 rgba(255,255,255,.05) inset,0 14px 40px rgba(0,0,0,.35);
+  --ok:#b9b6c0; --ok-soft:#252632; --warn:#f1eff2; --warn-soft:#f1eff2; --bad:#f1eff2; --bad-soft:#f1eff2;
+  --t-feed:#ff9150; --t-water:#7ea6f0; --t-test:#b3a2f2; --t-note:#6d6b76; --t-health:#ff8666; --grain:.22; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0e0f15; --bg-top:#0e0f15; --surface:#171821; --surface2:#20212c; --fg:#f1eff2; --muted:#9d9ba6; --line:#2a2b37; --stage:#0e0f15;
+  --accent:#f1eff2; --accent-ink:#14131a; --accent-soft:#252632;
+  --glass:rgba(255,255,255,.07); --glass-line:rgba(255,255,255,.14);
+  --shadow:0 1px 0 rgba(255,255,255,.05) inset,0 14px 40px rgba(0,0,0,.35);
+  --ok:#b9b6c0; --ok-soft:#252632; --warn:#f1eff2; --warn-soft:#f1eff2; --bad:#f1eff2; --bad-soft:#f1eff2;
+  --t-feed:#ff9150; --t-water:#7ea6f0; --t-test:#b3a2f2; --t-note:#6d6b76; --t-health:#ff8666; --grain:.22; color-scheme:dark}
+
+/* Mood palettes: light values first, then light-dark() where the browser supports it */
+body[data-mood="blue"]{--ga:#e8ecf3;--gb:#b6c8e0;--gc:#3d5f94;--on-g:#ffffff}
+body[data-mood="sunset"]{--ga:#8f9cd6;--gb:#f3b995;--gc:#ff7a2f;--on-g:#1b1a1f}
+body[data-mood="fire"]{--ga:#f1e6d3;--gb:#ff9d3f;--gc:#b4250b;--on-g:#ffffff}
+body[data-mood="night"]{--ga:#d9d7ee;--gb:#7f7fc9;--gc:#232a62;--on-g:#ffffff}
+body[data-mood="lavender"]{--ga:#ece9f7;--gb:#c3b5ea;--gc:#7766cf;--on-g:#ffffff}
+@supports (color:light-dark(#000,#fff)){
+  body[data-mood="blue"]{--ga:light-dark(#e8ecf3,#171c30);--gb:light-dark(#b6c8e0,#27447c);--gc:light-dark(#3d5f94,#4e8bdc);--on-g:light-dark(#ffffff,#14131a)}
+  body[data-mood="sunset"]{--ga:light-dark(#8f9cd6,#211e3a);--gb:light-dark(#f3b995,#80506a);--gc:light-dark(#ff7a2f,#ff7a2f);--on-g:#14131a}
+  body[data-mood="fire"]{--ga:light-dark(#f1e6d3,#2a1a14);--gb:light-dark(#ff9d3f,#a8420f);--gc:light-dark(#b4250b,#d12b0a);--on-g:#ffffff}
+  body[data-mood="night"]{--ga:light-dark(#d9d7ee,#12152b);--gb:light-dark(#7f7fc9,#2d3070);--gc:light-dark(#232a62,#6f63d6);--on-g:#ffffff}
+  body[data-mood="lavender"]{--ga:light-dark(#ece9f7,#19172e);--gb:light-dark(#c3b5ea,#403585);--gc:light-dark(#7766cf,#8a7bff);--on-g:light-dark(#ffffff,#14131a)}
+}
+
+/* The soft gradient and its grain sit behind everything */
+body{background:var(--bg);font-family:var(--font-body)}
+body::before{content:"";position:fixed;inset:0;z-index:-2;pointer-events:none;
+  background:linear-gradient(180deg,var(--bg) 0%,var(--bg) 22%,color-mix(in srgb,var(--ga) 70%,var(--bg)) 50%,color-mix(in srgb,var(--gb) 80%,var(--bg)) 78%,color-mix(in srgb,var(--gc) 85%,var(--bg)) 100%);opacity:.55;transition:opacity .4s}
+body[data-tab="home"]::before,body[data-tab="today"]::before{opacity:1}
+body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:var(--grain);mix-blend-mode:multiply;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .9 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+:root[data-theme="dark"] body::after{mix-blend-mode:screen}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) body::after{mix-blend-mode:screen}}
+@media (prefers-reduced-motion:reduce){body::before{transition:none}}
+
+/* Type */
+h1,h2,h3{font-family:var(--font-head)}
+.label{font-family:var(--font-mono);font-weight:400;font-size:.7rem;letter-spacing:.1em;text-transform:uppercase;color:var(--fg);opacity:.78}
+.panel-head h2,.panel>h2,.sheet-head h1{font-family:var(--font-head);font-weight:400;font-size:1.25rem;letter-spacing:-.005em}
+.sheet-head h1{font-size:1.3rem}
+.brand .title,.mast-title,.pl-title,.tank-id h1,.fname,.hm-next h3,.gtitle{font-family:var(--font-head);font-weight:300}
+.big,.hm-card .big,.ring b,.gtxt,.dt-day,.tile .big,.dial .ring b{font-family:var(--font-head);font-weight:300;letter-spacing:-.01em}
+.tank-id h1{font-size:2rem;letter-spacing:-.02em}
+.tchip,.stage,.pill{font-family:var(--font-mono)}
+.tchip{font-size:.7rem}
+.pill{font-size:.7rem;letter-spacing:.04em;font-weight:400}
+
+/* Sheets and cards: warm solid surface, no hard outline, soft shadow */
+.panel,.card,.tile,.tank-panel,.sheet-card,.hm-card,.empty{border:0;box-shadow:var(--shadow)}
+.panel,.card,.tile,.sheet-card{background:var(--surface);border-radius:28px}
+.tank-panel{border-radius:32px}
+.empty{background:var(--surface);border-radius:28px}
+.tipcard{background:var(--glass);border:1px solid var(--glass-line);box-shadow:none;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+.tabs{background:var(--glass);border:1px solid var(--glass-line);box-shadow:none;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+.tab{font-family:var(--font-body);font-weight:500}
+.tab[aria-current="page"]{background:var(--fg);color:var(--bg)}
+
+/* Controls */
+.btn,.chip,.fishbtn{background:var(--glass);border:1px solid var(--glass-line);color:var(--fg);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+@media (hover:hover){.btn:hover{background:color-mix(in srgb,var(--fg) 7%,var(--surface))}}
+.btn.primary{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.chip[aria-pressed="true"],.opts label.o:has(input:checked){background:var(--fg);border-color:var(--fg);color:var(--bg)}
+.fishbtn[aria-pressed="true"]{border-color:var(--fg);box-shadow:0 0 0 1px var(--fg) inset}
+.seg{background:var(--glass);border:1px solid var(--glass-line)}
+.seg button[aria-pressed="true"]{background:var(--fg);color:var(--bg)}
+.bell{background:var(--glass);border:1px solid var(--glass-line);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.pill{background:color-mix(in srgb,var(--fg) 7%,transparent);border:0;color:var(--fg)}
+.pill.ok{background:color-mix(in srgb,var(--fg) 7%,transparent);color:var(--fg)}
+.pill.warn,.pill.bad{background:var(--fg);color:var(--bg)}
+.pill.dk{background:var(--fg);color:var(--bg)}
+input[type=text],input[type=number],input[type=date],input[type=datetime-local],input[type=time],input[type=password],select,textarea{background:color-mix(in srgb,var(--fg) 6%,var(--surface))}
+dialog.sheet{background:var(--surface);border:0;border-radius:30px;box-shadow:0 24px 70px rgba(30,20,10,.28)}
+.dot.live{background:#3fae7a}
+.bar>i,.ch-line{background:var(--fg)}
+
+/* Bottom bar and the add button wear the mood gradient */
+.bottombar{background:color-mix(in srgb,var(--surface) 78%,transparent);border-top:1px solid var(--glass-line)}
+.nb{font-family:var(--font-mono);font-size:.7rem;letter-spacing:.04em;text-transform:uppercase;font-weight:400}
+.fab,.orb{background:radial-gradient(circle at 32% 26%,color-mix(in srgb,var(--gb) 78%,#fff) 0%,var(--gb) 22%,var(--gc) 100%);color:var(--on-g);box-shadow:0 14px 34px color-mix(in srgb,var(--gc) 48%,transparent),inset 0 1px 0 rgba(255,255,255,.45)}
+
+/* Preloader */
+#preloader{background:linear-gradient(180deg,var(--bg) 0%,color-mix(in srgb,var(--ga) 70%,var(--bg)) 45%,var(--gb) 80%,var(--gc) 100%)}
+.pl-title{font-size:3rem;font-weight:200;letter-spacing:-.02em}
+.pl-bar i{border-color:var(--fg)}
+
+/* ---- Home: a weather-style card for the selected fish ---- */
+.wx{display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px;padding-top:6px}
+.wx-av{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:14px}
+.wx-av button{width:44px;height:44px;border-radius:50%;border:1.5px solid transparent;background:var(--glass);padding:6px;cursor:pointer;display:flex;align-items:center;justify-content:center;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.wx-av button[aria-pressed="true"]{border-color:var(--fg);background:var(--surface)}
+.wx-av img{width:100%;height:auto;image-rendering:pixelated;display:block}
+.wx-add{font-size:1.4rem;color:var(--muted);line-height:1}
+.wx-name{font-family:var(--font-head);font-weight:400;font-size:clamp(1.8rem,7.4vw,2.3rem);letter-spacing:-.015em;line-height:1.1;margin:0}
+.wx-date{font-size:.85rem;color:var(--muted)}
+.wx-cap{font-size:.82rem;margin-top:22px}
+.wx-big{font-family:var(--font-head);font-weight:200;font-size:clamp(5.2rem,27vw,8.4rem);line-height:.95;letter-spacing:-.04em}
+.wx-big span{font-size:.38em;font-weight:300;vertical-align:.95em;margin-left:3px;letter-spacing:0}
+.wx-sub{font-size:.8rem;color:var(--muted);max-width:30ch}
+.glass3{display:grid;grid-template-columns:repeat(3,1fr);width:100%;margin-top:22px;background:var(--glass);border:1px solid var(--glass-line);border-radius:28px;padding:10px 6px;-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
+.g3{display:flex;flex-direction:column;align-items:center;gap:6px;border:0;background:none;color:var(--fg);font:inherit;padding:12px 4px;border-radius:20px;cursor:pointer;min-height:44px}
+.g3 b{font-family:var(--font-head);font-weight:400;font-size:1.15rem}
+.g3 .label{font-size:.66rem;opacity:.7}
+.pillb{display:inline-flex;align-items:center;gap:8px;background:var(--glass);border:1px solid var(--glass-line);color:var(--fg);border-radius:999px;padding:0 20px;min-height:46px;font:inherit;font-size:.86rem;margin-top:18px;cursor:pointer;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.orbzone{display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;padding:30px 20px 28px;border-radius:34px;color:var(--on-g);
+  background:linear-gradient(165deg,color-mix(in srgb,var(--gc) 74%,var(--gb)) 0%,var(--gc) 100%);box-shadow:var(--shadow)}
+.orbtxt{font-family:var(--font-mono);font-size:.7rem;letter-spacing:.1em;text-transform:uppercase;opacity:.9}
+.orb{width:88px;height:88px;border-radius:50%;border:0;display:flex;align-items:center;justify-content:center;cursor:pointer;margin:6px 0 4px;outline-offset:4px}
+.orb.static{cursor:default}
+.orblabel{font-family:var(--font-head);font-weight:400;font-size:1.3rem;letter-spacing:-.01em;max-width:20ch}
+.orbsub{font-size:.85rem;opacity:.9;max-width:28ch}
+.orblater{background:none;border:0;color:inherit;font:inherit;font-size:.82rem;text-decoration:underline;cursor:pointer;min-height:44px;padding:0 12px;margin-top:2px}
+
+/* ---- Tank tab: a sheet in the spirit of a weather detail card ---- */
+.sheet-card{padding:20px 20px 22px;display:flex;flex-direction:column;gap:16px}
+.sc-head{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.dots3{display:inline-flex;gap:5px}
+.dots3 i{width:9px;height:9px;border-radius:50%;display:block}
+.dots3 i:nth-child(1){background:var(--gc)}.dots3 i:nth-child(2){background:var(--gb)}.dots3 i:nth-child(3){background:var(--ga)}
+.sc-sub{margin-top:-10px}
+.sc-hero{display:flex;justify-content:space-between;align-items:flex-end;gap:12px}
+.sc-hero .xl{font-family:var(--font-head);font-weight:200;font-size:clamp(3.4rem,17vw,4.8rem);line-height:1;letter-spacing:-.04em}
+.sc-hero .xl small{font-size:.32em;font-weight:300;color:var(--muted);margin-left:6px;letter-spacing:0}
+.fishline{width:84px;height:auto;flex:none;color:var(--fg);opacity:.85}
+.sc-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px 18px}
+.sc{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;min-width:0}
+.sc-t{display:flex;flex-direction:column;gap:6px;min-width:0}
+.sc-t .label{font-size:.66rem}
+.sv{font-family:var(--font-head);font-weight:300;font-size:1.75rem;line-height:1.05;letter-spacing:-.01em}
+.vg{position:relative;width:7px;height:44px;border-radius:4px;flex:none;margin-top:2px;background:linear-gradient(180deg,#e9774f 0%,#f2b27a 45%,#9fb7ee 100%)}
+.vg i{position:absolute;left:-5px;right:-5px;height:2px;background:var(--fg);top:calc(100% - var(--p,50%))}
+.sc-bar{display:flex;flex-direction:column;gap:8px}
+.gbar{position:relative;height:54px;border-radius:20px;background:color-mix(in srgb,var(--gc) 16%,var(--surface2));overflow:hidden;display:flex;align-items:center}
+.gbar i{position:absolute;left:0;top:0;bottom:0;border-radius:20px;background:linear-gradient(90deg,color-mix(in srgb,var(--gb) 75%,#fff),var(--gc))}
+.gbar b{position:relative;z-index:1;font-family:var(--font-head);font-weight:300;font-size:1.7rem;padding-left:18px;color:var(--on-g)}
+.gbar b small{font-size:.5em;opacity:.8}
+.sc-acts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.sc-acts .btn{padding:0 6px;font-size:.84rem;min-width:0;white-space:normal;line-height:1.2;min-height:48px}
+
+/* Gentle, even spacing between sections */
+#view{gap:14px}
+
+/* On wide screens Home keeps the narrow, phone-like column of the design */
+@media (min-width:760px){
+  body[data-tab="home"] #view{max-width:600px;margin-inline:auto;width:100%}
+}
+.todo .pill{white-space:normal;line-height:1.35;border-radius:14px;padding:4px 11px;text-align:left}
 </style>
 
 </head>
@@ -835,7 +1004,8 @@ sizeTank();requestAnimationFrame(loop);
 let rafId=0;
 const schedule=()=>{if(rafId)return;rafId=requestAnimationFrame(()=>{rafId=0;renderAll({soft:true})})};
 let viewKey='';
-function renderAll(o){document.body.dataset.tab=S.tab;renderTop();renderFishbar();renderTank();renderTabs();renderView(o&&o.soft);renderBell();maybeHidePreloader();}
+function moodPalette(k){return({ok:'blue',cold:'blue',hungry:'sunset',murky:'sunset',stress:'fire',hot:'fire',sleep:'night'})[k]||'lavender';}
+function renderAll(o){document.body.dataset.tab=S.tab;try{document.body.dataset.mood=moodPalette(moodOf(curFish()).key);}catch(e){}renderTop();renderFishbar();renderTank();renderTabs();renderView(o&&o.soft);renderBell();maybeHidePreloader();}
 
 function renderTop(){
   $('#dateline').textContent=new Date().toLocaleDateString(undefined,{month:'short',day:'numeric'});
@@ -912,56 +1082,60 @@ function gaugeSvg(tempF,aria){
   if(tempF!=null){const e=pt(tt(tempF));g+='<path d="M10 62 A50 50 0 0 1 '+f(e[0])+' '+f(e[1])+'" fill="none" stroke="var(--fg)" stroke-width="10"/>';}
   return g+'<text x="60" y="60" text-anchor="middle" class="gtxt">'+esc(tempF!=null?fmtTemp(tempF):'—')+'</text></svg>';
 }
+function careScore(f){
+  const c=careState(f);let sc=0;
+  sc+=c.feedsToday>=3?20:(c.feedsToday>0?30:(c.hrsFed!=null&&c.hrsFed<20?18:0));
+  if(c.wDays==null)sc+=12;else{const r=c.wDays/c.wEvery;sc+=r<=1?30:(r<=1.5?18:(r<=2?8:0));}
+  if(c.tDays==null)sc+=6;else{const r=c.tDays/c.tEvery;sc+=r<=1?15:(r<=1.5?9:0);}
+  let q=25,any=false;
+  PKEYS.forEach(k=>{const l=c.latest[k];if(!l)return;any=true;const t=tone(k,l.v);if(t==='warn')q-=6;else if(t==='bad')q-=12;});
+  sc+=any?Math.max(0,q):12;
+  return Math.max(0,Math.min(100,Math.round(sc)));
+}
+function waterQuality(c){
+  let worst=null,any=false;
+  PKEYS.forEach(k=>{const l=c.latest[k];if(!l)return;any=true;const t=tone(k,l.v);if(t==='bad')worst='bad';else if(t==='warn'&&worst!=='bad')worst='warn';});
+  if(!any)return{label:'—',p:null};
+  return worst==='bad'?{label:'Check',p:15}:(worst==='warn'?{label:'Watch',p:50}:{label:'Good',p:85});
+}
+const FISH_LINE='<svg class="fishline" viewBox="0 0 96 48" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M70 24c-8-9-20-11-30-6l-14-9c-2 8-2 20 0 30l14-9c10 5 22 3 30-6z"/><path d="M70 24c6-4 12-4 20-9M70 24h22M70 24c6 4 12 4 20 9"/><circle cx="48" cy="22" r="1.4" fill="currentColor" stroke="none"/><path d="M12 8l-6-4M12 40l-6 4M10 24H2"/></svg>';
+const pctOf=(v,lo,hi)=>Math.max(4,Math.min(96,Math.round((v-lo)/(hi-lo)*100)));
 function viewToday(f){
   const c=careState(f),w=dueInfo(c.wDays,c.wEvery,'No water change logged'),t=dueInfo(c.tDays,c.tEvery,'No test logged');
+  const W=S.canWrite,score=careScore(f),wq=waterQuality(c),now=new Date();
   const todo=[];
   if(c.feedsToday===0)todo.push(['warn','Feed '+f.name]);
   if(w.tone==='bad'||w.tone==='warn')todo.push([w.tone,'Water change: '+w.txt.toLowerCase()]);
   if(t.tone==='bad'||t.tone==='warn')todo.push([t.tone,'Test water: '+t.txt.toLowerCase()]);
   const fry=fryTasks();for(const x of fry.todo)todo.push(x);
   const todoHtml='<div class="todo"><span class="label">To do</span>'+(todo.length?todo.map(x=>'<span class="pill '+x[0]+'">'+esc(x[1])+'</span>').join(''):'<span class="pill ok">All caught up</span>')+'</div>';
-  const W=S.canWrite;
-  /* feeding */
-  const fp=c.feedsToday>=3?'<span class="pill warn">3+ today</span>':(c.feedsToday===0?'<span class="pill warn">Not yet</span>':'');
-  const feedT='<div class="tile"><div class="tile-head"><span class="label">Feeding</span>'+fp+'</div><div class="ring">'+ringSvg(c.feedsToday/2)+'<b class="num">'+c.feedsToday+'/2</b></div>'+
-    '<p class="small muted tc">'+(c.feed?'Last fed '+esc(ago(c.feed.ts))+' · '+esc(c.feed.food||'Pellets'):'No feeding logged yet')+'</p>'+
-    (W?'<button type="button" class="btn primary" data-act="log-feed">Log feeding</button>':'')+'</div>';
-  /* water change */
-  const wp=w.tone==='bad'?'<span class="pill bad">Overdue</span>':(w.tone==='warn'?'<span class="pill warn">Due soon</span>':'');
-  const wc=c.water?(w.left>=.5?Math.round(w.left)+'d':'Due'):'—';
-  const waterT='<div class="tile"><div class="tile-head"><span class="label">Water change</span>'+wp+'</div><div class="ring">'+ringSvg(c.water?Math.max(0,w.left/c.wEvery):0)+'<b class="num">'+wc+'</b></div>'+
-    '<p class="small muted tc">'+(c.water?'Last '+esc(ago(c.water.ts))+' · every '+c.wEvery+' days':'Every '+c.wEvery+' days')+'</p>'+
-    (W?'<button type="button" class="btn" data-act="log-water">Log water change</button>':'')+'</div>';
-  /* temperature */
-  const tp=c.latest.tempF,tn=tp?tone('tempF',tp.v):null;
-  const tempT='<div class="tile"><div class="tile-head"><span class="label">Temperature</span>'+(tn&&tn!=='ok'?'<span class="pill '+tn+'">'+toneWord[tn]+'</span>':'')+'</div>'+
-    gaugeSvg(tp?tp.v:null,tp?'Temperature '+fmtTemp(tp.v):'No temperature logged')+
-    '<p class="small muted tc">Safe '+esc(fmtTemp(76))+' to '+esc(fmtTemp(82))+(tp?' · '+esc(ago(tp.ts)):'')+'</p>'+
-    (W?'<button type="button" class="btn" data-act="log-test">Log water test</button>':'')+'</div>';
-  /* streak */
-  const days=new Set(c.L.filter(l=>l.type==='feed').map(l=>startOfDay(l.ts)));
-  let dots='';for(let i=6;i>=0;i--)dots+='<i'+(days.has(startOfDay(Date.now()-i*DAY))?'':' class="off"')+'></i>';
-  const streakT='<div class="tile dark"><div class="tile-head"><span class="label">Care streak</span></div><div class="big num">'+c.streak+(c.streak===1?' day':' days')+'</div>'+
-    '<div class="week" role="img" aria-label="Days with a feeding logged in the last 7 days">'+dots+'</div>'+
-    '<p class="small tc" style="opacity:.75">Fed in the last 7 days'+(ageStr(f.born)?' · '+esc(ageStr(f.born).replace(' old','')):'')+'</p></div>';
-  /* water quality */
-  const wq=[['ammonia','Ammonia',v=>v],['nitrite','Nitrite',v=>v],['nitrate','Nitrate',v=>v/80],['ph','pH',v=>(v-5)/4]];
-  const rows=wq.map(x=>{const l=c.latest[x[0]];
-    if(!l)return '<div><span>'+x[1]+'</span><span class="b" style="--w:0%"></span><b>—</b></div>';
-    const tn2=tone(x[0],l.v);
-    return '<div><span>'+x[1]+'</span><span class="b" style="--w:'+Math.max(2,Math.min(100,x[2](l.v)*100)).toFixed(0)+'%"></span><b class="num">'+esc(fmtVal(x[0],l.v))+(tn2&&tn2!=='ok'?' <span class="pill '+tn2+'">'+(tn2==='bad'?'Out':'Watch')+'</span>':'')+'</b></div>';}).join('');
-  const tpill=t.tone==='bad'?'<span class="pill bad">Overdue</span>':(t.tone==='warn'?'<span class="pill warn">Due soon</span>':'');
-  const qualT='<div class="tile span2"><div class="tile-head"><span class="label">Water quality</span>'+tpill+'</div><div class="bars">'+rows+'</div>'+
-    '<div class="tile-foot"><p class="small muted">'+(c.test?'Tested '+esc(ago(c.test.ts))+' · every '+c.tEvery+' days':'No test logged yet. Track pH, ammonia, nitrite and nitrate.')+'</p>'+(W?'<button type="button" class="btn sm" data-act="log-test">Log test</button>':'')+'</div></div>';
-  /* profile */
+  const fedBig=c.feed?ago(c.feed.ts).replace(' ago','').replace('just now','now'):'—';
+  const fedParts=/^(\d+)\s*(.*)$/.exec(fedBig);
+  const cell=(label,val,sub,p)=>'<div class="sc"><div class="sc-t"><span class="label">'+label+'</span><span class="sv num">'+esc(val)+'</span>'+(sub?'<span class="small muted">'+esc(sub)+'</span>':'')+'</div>'+(p!=null?'<span class="vg" style="--p:'+p+'%" aria-hidden="true"><i></i></span>':'')+'</div>';
+  const tp=c.latest.tempF,ph=c.latest.ph,no=c.latest.nitrate;
+  const sheet='<section class="sheet-card" aria-label="Today’s tank">'+
+    '<div class="sc-head"><span class="label">TODAY’S TANK</span><span class="dots3" aria-hidden="true"><i></i><i></i><i></i></span><span class="label num">'+esc(now.toLocaleDateString(undefined,{month:'numeric',day:'numeric',year:'numeric'}))+'</span></div>'+
+    '<div class="sc-sub small muted">'+esc(f.name)+' · '+esc(moodOf(f).label)+'</div>'+
+    '<div class="sc-hero"><div><div class="xl num">'+(fedParts?esc(fedParts[1])+'<small>'+esc(fedParts[2])+'</small>':esc(fedBig))+'</div><span class="label">LAST FED</span></div>'+FISH_LINE+'</div>'+
+    '<div class="sc-grid">'+
+      cell('NEXT WATER CHANGE',c.water?(w.left>=.5?Math.round(w.left)+' d':'Due'):'—',c.water?'every '+c.wEvery+' days':'none logged',null)+
+      cell('FED TODAY',c.feedsToday+' of 2',c.feedsToday>=3?'plenty':(c.feedsToday===0?'not yet':''),null)+
+      cell('WATER CONDITION',wq.label,'',wq.p)+
+      cell('TEMPERATURE',tp?fmtTemp(tp.v).replace(/[A-Z]$/,''):'—','',tp?pctOf(cvt('tempF',tp.v),cvt('tempF',70),cvt('tempF',90)):null)+
+      cell('PH',ph?fmtVal('ph',ph.v):'—','',ph?pctOf(ph.v,5,9):null)+
+      cell('NITRATE',no?fmtVal('nitrate',no.v):'—',no?'ppm':'',no?pctOf(no.v,0,80):null)+
+    '</div>'+
+    '<div class="sc-bar"><span class="label">% CARE SCORE</span><div class="gbar" role="img" aria-label="Care score '+score+' percent"><i style="width:'+Math.max(14,score)+'%"></i><b class="num">'+score+'<small>%</small></b></div></div>'+
+    (W?'<div class="sc-acts"><button type="button" class="btn primary" data-act="log-feed">Log feeding</button><button type="button" class="btn" data-act="log-water">Water change</button><button type="button" class="btn" data-act="log-test">Water test</button></div>':'')+
+    '</section>';
   const cn=(COLORS.find(x=>x.id===f.color)||{}).name||'';
   const profRows=[['Colour',f.colorDesc||cn],['Sex',f.sex&&f.sex!=='Unknown'?f.sex:'Not set'],['Tail',f.tailType&&f.tailType!=='Unknown'?f.tailType:'Not set'],['Pattern',f.pattern||'Not set']];
-  const profT='<div class="tile span2"><div class="tile-head"><span class="label">Profile</span>'+(f.idAt?'<span class="pill">From photo</span>':'')+'</div><div class="params">'+profRows.map(r=>'<span class="muted">'+esc(r[0])+'</span><b>'+esc(r[1])+'</b>').join('')+'</div>'+
-    (W&&S.canId?'<div class="tile-foot"><span></span><button type="button" class="btn sm" data-act="id-fish">Identify from photo</button></div>':'')+'</div>';
+  const profT='<section class="panel"><div class="panel-head"><h2>Profile</h2>'+(f.idAt?'<span class="pill">From photo</span>':'')+'</div><div class="params">'+profRows.map(r=>'<span class="muted">'+esc(r[0])+'</span><b>'+esc(r[1])+'</b>').join('')+'</div>'+
+    (W&&S.canId?'<div class="tile-foot"><span></span><button type="button" class="btn sm" data-act="id-fish">Identify from photo</button></div>':'')+'</section>';
   const recent=c.L.slice(0,5);
   const rec='<section class="panel"><div class="panel-head"><h2>Recent activity</h2><button type="button" class="btn sm" data-act="tab" data-v="log">See all</button></div>'+
-    (recent.length?recent.map(entryHtml).join(''):'<p class="muted">Nothing logged for '+esc(f.name)+' yet. Use the tiles above to add the first entry.</p>')+'</section>';
-  return todoHtml+'<div class="bento">'+feedT+waterT+tempT+streakT+qualT+profT+fry.cards+'</div>'+rec;
+    (recent.length?recent.map(entryHtml).join(''):'<p class="muted">Nothing logged for '+esc(f.name)+' yet. Use the buttons above to add the first entry.</p>')+'</section>';
+  return todoHtml+sheet+(fry.cards?'<div class="bento">'+fry.cards+'</div>':'')+profT+rec;
 }
 
 /* Log */
@@ -1711,7 +1885,9 @@ const ICONS={
   photo:'<path d="M4 8h4l2-3h4l2 3h4v11H4z"/><circle cx="12" cy="13" r="3.2"/>',
   spark:'<path d="M12 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2z"/>',
   check:'<path d="M5 12l5 5 9-10"/>',
-  chev:'<path d="M9 6l6 6-6 6"/>'};
+  chev:'<path d="M9 6l6 6-6 6"/>',
+  temp:'<path d="M10 14.5V5a2 2 0 0 1 4 0v9.5a4 4 0 1 1-4 0z"/>',
+  clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'};
 const ic=(k,sz)=>'<svg class="ic" width="'+(sz||22)+'" height="'+(sz||22)+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+ICONS[k]+'</svg>';
 const BETTA_TIPS=['Bettas breathe air from the surface, so leave a gap between the water and the lid.','A betta’s stomach is about the size of its eye. Offer food in small amounts.','Test the water before you change it. Ammonia above 0 means change water now.','Match new water to the tank temperature within 1–2°F to avoid shock.','A leaf hammock near the surface gives your betta a place to rest.','Soft silk or live plants protect long fins. Run a stocking over decor to check for snags.','Vary the diet: pellets most days, with frozen or live treats a couple of times a week.','A steady 78–80°F matters more than a perfect pH. Keep the heater and thermometer honest.','Take a photo every month. Fin and colour changes are easy to spot over time.','Rinse filter media in old tank water, never straight from the tap.','A content, healthy male often builds a bubble nest.','If a betta clamps its fins, test the water first. It is the most common cause.'];
 
@@ -1834,55 +2010,37 @@ function upcoming(){
   });
   return ev.sort((x,y)=>x.t-y.t).slice(0,5);
 }
-function nextCard(att){
-  const W=S.canWrite;
-  if(!att.length){
-    const f0=S.fish[0];
-    return '<section class="hm-next calm" aria-label="Next up"><span class="k">All caught up</span><h3>Nothing to do right now</h3><p>Everyone is fed and on schedule. Nice work.</p>'+
-      (f0?'<img class="nsprite" src="'+avatarURL(f0)+'" alt="">':'')+(W?'<div class="nrow"><button type="button" class="nbig" data-act="add-menu">Log something</button></div>':'')+'</section>';
-  }
+function nextUp(att){
+  if(!att.length)return null;
   const rank=it=>it.tone==='bad'?0:(it.cat==='feeding'?1:(it.cat==='breeding'?3:2));
   const sorted=att.map((it,i)=>({it,i})).sort((x,y)=>rank(x.it)-rank(y.it)||x.i-y.i).map(x=>x.it);
   const idx=(S.nextIdx||0)%sorted.length,it=sorted[idx],f=it.f;
-  let title,sub,label;
-  if(it.cat==='feeding'){const c=careState(f);title='Feed '+f.name;sub=c.feed?'Last fed '+ago(c.feed.ts):'No feeding logged yet';label='Log feeding';}
-  else if(it.cat==='water'){title='Water change for '+f.name;sub=it.text.replace(/^Water change: /,'');label='Log water change';}
-  else if(it.cat==='test'){title='Test the water for '+f.name;sub=it.text.replace(/^Water test: /,'');label='Log water test';}
-  else{const parts=it.text.split(': ');title=parts[0];sub=parts.length>1?parts.slice(1).join(': '):'Open the breeding project';label='Open breeding';}
-  const f1=f||S.fish[0];
-  return '<section class="hm-next" aria-label="Next up"><span class="k">Next up · '+(idx+1)+' of '+sorted.length+'</span><h3>'+esc(title)+'</h3><p>'+esc(sub)+'</p>'+
-    (f1?'<img class="nsprite" src="'+avatarURL(f1)+'" alt="">':'')+
-    '<div class="nrow"><button type="button" class="nbig" data-act="'+it.act+'"'+(it.f?' data-id="'+esc(it.f.id)+'"':'')+(it.v?' data-v="'+it.v+'"':'')+'>'+esc(label)+'</button>'+
-    (sorted.length>1?'<button type="button" class="nghost" data-act="next-later">Later</button>':'')+'</div></section>';
+  let title,sub,icon;
+  if(it.cat==='feeding'){const c=careState(f);title='Feed '+f.name;sub=c.feed?'Last fed '+ago(c.feed.ts):'No feeding logged yet';icon='feed';}
+  else if(it.cat==='water'){title='Water change for '+f.name;sub=it.text.replace(/^Water change: /,'');icon='water';}
+  else if(it.cat==='test'){title='Test the water for '+f.name;sub=it.text.replace(/^Water test: /,'');icon='test';}
+  else{const parts=it.text.split(': ');title=parts[0];sub=parts.length>1?parts.slice(1).join(': '):'Open the breeding project';icon='heart';}
+  return{it,idx,total:sorted.length,title,sub,icon};
 }
 function viewHome(){
-  const now=new Date(),hr=now.getHours(),W=S.canWrite;
-  const greet=hr<5?'Good night':hr<12?'Good morning':hr<18?'Good afternoon':'Good evening';
-  const att=attention(),n=S.fish.length;
-  const head='<section class="mast"><div class="mast-text"><span class="mast-kicker">'+esc(now.toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long'}))+'<i class="odot"></i></span><h2 class="mast-title">Finlog</h2><p class="muted">'+greet+' · '+(att.length?att.length+(att.length===1?' thing':' things')+' to do':'all caught up')+'</p></div></section>';
-  const need={};att.forEach(it=>{if(it.f)need[it.f.id]=(need[it.f.id]||0)+1;});
-  const stories='<div class="hm-stories" data-keep role="group" aria-label="Your fish">'+S.fish.map(f=>{
-    const k=need[f.id]||0,C=2*Math.PI*31,frac=k?Math.max(.2,1-k/3):1;
-    return '<button type="button" class="hm-story" data-act="open-fish" data-id="'+esc(f.id)+'"><span class="sr"><svg viewBox="0 0 68 68" aria-hidden="true"><circle cx="34" cy="34" r="31" fill="none" stroke="var(--line)" stroke-width="3"/><circle cx="34" cy="34" r="31" fill="none" stroke="var(--fg)" stroke-width="3" stroke-dasharray="'+(C*frac).toFixed(1)+' '+C.toFixed(1)+'"/></svg><span class="av"><img src="'+avatarURL(f)+'" alt=""></span></span><span class="sn'+(k?' on':'')+'">'+esc(f.name)+'</span></button>';
-  }).join('')+(W?'<button type="button" class="hm-story add" data-act="add-fish"><span class="sr"><span class="av">+</span></span><span class="sn muted">Add</span></button>':'')+'</div>';
-  /* glance strip */
-  const fed=S.fish.filter(f=>careState(f).feedsToday>0).length;
-  let soon=null,temp=null,best=null;
-  S.fish.forEach(f=>{
-    const c=careState(f);
-    if(c.water){const left=c.wEvery-c.wDays;if(soon===null||left<soon)soon=left;}
-    if(c.latest.tempF&&(!temp||c.latest.tempF.ts>temp.ts))temp={v:c.latest.tempF.v,ts:c.latest.tempF.ts,name:f.name};
-    if(!best||c.streak>best.n)best={n:c.streak,name:f.name};
-  });
-  const wk=S.logs.filter(l=>l.ts>=Date.now()-7*DAY).length;
-  const card=(label,big,sub)=>'<div class="hm-card"><span class="label">'+label+'</span><span class="big num">'+esc(big)+'</span><span class="small muted">'+esc(sub)+'</span></div>';
-  const tn=temp?tone('tempF',temp.v):null;
-  const strip='<div class="hm-strip" data-keep tabindex="0" role="group" aria-label="Today at a glance">'+
-    card('FED',fed+'/'+n,fed===n?'Everyone has eaten':(n-fed)+' still to feed')+
-    card('WATER',soon===null?'—':(soon>=.5?Math.round(soon)+'d':'Due'),soon===null?'No changes logged':'Next water change')+
-    card('TEMP',temp?fmtTemp(temp.v):'—',temp?(tn&&tn!=='ok'?toneWord[tn]:'In range')+' · '+temp.name:'No readings yet')+
-    card('STREAK',String(best?best.n:0),'day streak'+(best&&best.n?' · '+best.name:''))+
-    card('THIS WEEK',String(wk),wk===1?'entry':'entries')+'</div>';
+  const f=curFish(),W=S.canWrite,now=new Date();
+  const att=attention(),m=moodOf(f),c=careState(f),w=dueInfo(c.wDays,c.wEvery,''),score=careScore(f),nu=nextUp(att);
+  const dateTxt=now.toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'})+', '+now.toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'}).toLowerCase();
+  const avs=S.fish.length>1||W?'<div class="wx-av" role="group" aria-label="Choose a fish">'+S.fish.map(x=>'<button type="button" data-act="pick" data-id="'+esc(x.id)+'" aria-pressed="'+(x.id===f.id)+'" aria-label="'+esc(x.name)+'"><img src="'+avatarURL(x)+'" alt=""></button>').join('')+(W?'<button type="button" class="wx-add" data-act="add-fish" aria-label="Add a fish">+</button>':'')+'</div>':'';
+  const tp=c.latest.tempF;
+  const stat=(act,icon,val,label)=>(W?'<button type="button" class="g3" data-act="'+act+'" data-id="'+esc(f.id)+'">':'<div class="g3">')+ic(icon,22)+'<b class="num">'+esc(val)+'</b><span class="label">'+label+'</span>'+(W?'</button>':'</div>');
+  const sumBits=[c.feed?'Fed '+ago(c.feed.ts):'No feeding yet',c.water?(w.left>=.5?'Water change in '+Math.round(w.left)+' d':'Water change due'):'No water change yet'];
+  const hero='<section class="wx" aria-label="'+esc(f.name)+' today">'+avs+
+    '<h2 class="wx-name">'+esc(f.name)+'</h2><p class="wx-date">'+esc(dateTxt)+'</p>'+
+    '<p class="wx-cap">'+esc(m.label)+'</p><div class="wx-big num" role="img" aria-label="Care score '+score+' percent">'+score+'<span>%</span></div><p class="wx-sub">Care score · '+esc(sumBits[0])+'</p>'+
+    '<div class="glass3">'+stat('home-feed','feed',c.feedsToday+'/2','FED')+stat('home-water','water',c.water?(w.left>=.5?Math.round(w.left)+'d':'Due'):'—','WATER')+stat('home-test','temp',tp?fmtTemp(tp.v):'—','TEMP')+'</div>'+
+    '<button type="button" class="pillb" data-act="tab" data-v="log">'+ic('clock',16)+'Care log</button></section>';
+  const orb=nu?
+    '<section class="orbzone" aria-label="Next up"><div class="orbtxt">Next up · '+(nu.idx+1)+' of '+nu.total+'</div>'+
+    '<button type="button" class="orb" data-act="'+nu.it.act+'"'+(nu.it.f?' data-id="'+esc(nu.it.f.id)+'"':'')+(nu.it.v?' data-v="'+nu.it.v+'"':'')+' aria-label="'+esc(nu.title)+'">'+ic(nu.icon,34)+'</button>'+
+    '<div class="orblabel">'+esc(nu.title)+'</div><div class="orbsub">'+esc(nu.sub)+'</div>'+
+    (nu.total>1?'<button type="button" class="orblater" data-act="next-later">Not now</button>':'')+'</section>':
+    '<section class="orbzone calm" aria-label="Next up"><div class="orbtxt">All caught up</div><div class="orb static" aria-hidden="true">'+ic('check',34)+'</div><div class="orblabel">Nothing is due</div><div class="orbsub">Everyone is fed and on schedule.</div></section>';
   const up=upcoming();
   const timeline='<section class="panel"><div class="panel-head"><h2>Coming up</h2></div>'+
     (up.length?'<div class="hm-tl">'+up.map(e=>'<div class="tlg"><span class="tchip">'+esc(chipLabel(e.t))+'</span><div class="trow"><span>'+esc(e.title)+'</span>'+(e.who?'<span class="muted small">'+esc(e.who)+'</span>':'')+'</div></div>').join('')+'</div>':'<p class="muted">Nothing scheduled yet. Log a feeding, water change or test and the next ones appear here.</p>')+'</section>';
@@ -1890,7 +2048,7 @@ function viewHome(){
   const recent=S.logs.slice(0,5);
   const rec='<section class="panel"><div class="panel-head"><h2>Recent activity</h2><button type="button" class="btn sm" data-act="tab" data-v="log">Open log</button></div>'+
     (recent.length?recent.map(l=>entryHtml(l,false,true)).join(''):'<p class="muted">Nothing logged yet. Tap + to add the first entry.</p>')+'</section>';
-  return head+stories+nextCard(att)+strip+timeline+rec+tip;
+  return hero+orb+timeline+rec+tip;
 }
 
 /* add and more menus */
