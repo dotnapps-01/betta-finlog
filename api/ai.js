@@ -9,7 +9,8 @@
  * and each user is limited to a number of requests per hour.
  */
 const FIREBASE_KEY = process.env.FIREBASE_API_KEY || 'AIzaSyA0fGVt5_Is0K5v_T47L81SHgTijO6JQ4A'; // public web key, same as firebase-config.js
-const MODELS = (process.env.GEMINI_MODEL ? [process.env.GEMINI_MODEL] : []).concat(['gemini-2.5-flash', 'gemini-2.0-flash', 'gemini-flash-latest']);
+// Tried in order. If one is retired (404) or overloaded (500/503), the next is used. Each model has its own capacity.
+const MODELS = (process.env.GEMINI_MODEL ? [process.env.GEMINI_MODEL] : []).concat(['gemini-2.5-flash', 'gemini-2.5-flash-lite', 'gemini-2.0-flash', 'gemini-flash-latest']);
 const LIMIT_PER_HOUR = parseInt(process.env.AI_LIMIT_PER_HOUR || '20', 10);
 const hits = new Map(); // uid -> timestamps (best effort, resets when the function restarts)
 
@@ -89,7 +90,7 @@ module.exports = async function handler(req, res) {
     generationConfig: Object.assign({ temperature: 0.4, maxOutputTokens: 4096 }, body.json ? { responseMimeType: 'application/json' } : {})
   };
 
-  let last = null;
+  let last = null, busy = null;
   for (let i = 0; i < MODELS.length; i++) {
     let r;
     // Gemini 2.5 Flash spends output tokens on hidden thinking by default; switch that off so answers are not cut short.
@@ -100,6 +101,11 @@ module.exports = async function handler(req, res) {
       });
     } catch (e) { return send(res, 502, { error: 'Could not reach the AI service.' }); }
     if (r.status === 404) { last = MODELS[i]; continue; } // model retired, try the next one
+    if (r.status === 500 || r.status === 502 || r.status === 503 || r.status === 504) { // model overloaded, try the next one
+      const oj = await r.json().catch(function () { return {}; });
+      busy = { status: r.status, model: MODELS[i], detail: geminiDetail(oj) };
+      continue;
+    }
     if (r.status === 429) return send(res, 429, { error: 'The AI service is busy or its free limit was reached. Try again later.' });
     if (!r.ok) {
       const ej = await r.json().catch(function () { return {}; });
@@ -113,5 +119,6 @@ module.exports = async function handler(req, res) {
     if (!text) return send(res, 422, { error: 'The AI service declined to answer that photo.' });
     return send(res, 200, { text: text });
   }
+  if (busy) return send(res, 429, { error: 'Google\u2019s AI service is busy right now. Try again in a minute.', detail: busy.detail, status: busy.status });
   return send(res, 502, { error: 'No Gemini model was available. Open /api/ai?check=1 to see which models your key can use, then set GEMINI_MODEL in Vercel.', detail: last ? 'Last tried: ' + last : '' });
 };
