@@ -18,10 +18,10 @@
   }
   function shrink(blob) {
     return createImageBitmap(blob).then(function (bmp) {
-      var max = 1280, sc = Math.min(1, max / Math.max(bmp.width, bmp.height)), c = document.createElement('canvas');
+      var max = 1024, sc = Math.min(1, max / Math.max(bmp.width, bmp.height)), c = document.createElement('canvas');
       c.width = Math.round(bmp.width * sc); c.height = Math.round(bmp.height * sc);
       c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
-      return new Promise(function (res, rej) { c.toBlob(function (b) { b ? res(b) : rej(new Error('encode')); }, 'image/jpeg', 0.82); });
+      return new Promise(function (res, rej) { c.toBlob(function (b) { b ? res(b) : rej(new Error('encode')); }, 'image/jpeg', 0.8); });
     });
   }
   function toBase64(blob) {
@@ -44,11 +44,17 @@
       var img = opts.images ? (Array.isArray(opts.images) ? opts.images[0] : opts.images) : null;
       var prep = img ? shrink(img).then(function (b) { return toBase64(b).then(function (d) { return { mime: 'image/jpeg', data: d }; }); }, function () { throw err('image_rejected', 'That image could not be read.'); }) : Promise.resolve(null);
       return prep.then(function (image) {
+        var ctl = new AbortController(), timedOut = false;
+        var timer = setTimeout(function () { timedOut = true; ctl.abort(); }, 58000);
+        if (opts.signal) opts.signal.addEventListener('abort', function () { ctl.abort(); });
         return fetch(ENDPOINT, {
-          method: 'POST', signal: opts.signal,
+          method: 'POST', signal: ctl.signal,
           headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + t },
           body: JSON.stringify({ prompt: prompt, image: image, json: !!asJson })
-        }).catch(function (e) { throw e && e.name === 'AbortError' ? err('cancelled') : err('upstream_error', 'No connection. Try again.'); });
+        }).then(function (r) { clearTimeout(timer); return r; }, function (e) {
+          clearTimeout(timer);
+          throw e && e.name === 'AbortError' ? (timedOut ? err('upstream_error', 'The AI took too long to answer. Try again.') : err('cancelled')) : err('upstream_error', 'No connection. Try again.');
+        });
       });
     }).then(function (res) {
       return res.json().catch(function () { return {}; }).then(function (j) {
