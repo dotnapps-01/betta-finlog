@@ -745,6 +745,30 @@ dialog.sheet{background:var(--surface);border:0;border-radius:30px;box-shadow:0 
 @media (min-width:760px){body[data-tab="home"] #view{max-width:760px}}
 .note{margin:0 0 12px;padding:10px 12px;border-radius:14px;background:var(--surface2);font-size:.9rem}.note.bad{background:color-mix(in srgb,var(--bad,#c0392b) 14%,var(--surface2))}
 select.inl{width:100%;max-width:100%;font-size:.88rem;text-overflow:ellipsis;padding:4px 28px 4px 10px;border-radius:12px;font-size:.95rem}
+
+/* ---- Mobile polish ---- */
+html{-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%}
+body{overscroll-behavior-y:none}
+html:has(dialog.sheet[open]){overflow:hidden}
+#view:focus,#view:focus-visible,main:focus,main:focus-visible,dialog.sheet:focus,dialog.sheet:focus-visible,[tabindex="-1"]:focus{outline:none}
+input,select,textarea{font-size:max(16px,1rem)}
+select.inl{font-size:.88rem}
+.sw-opts{display:grid;grid-template-columns:repeat(auto-fill,minmax(60px,1fr));gap:12px 6px;justify-items:center}
+.sw-opts label{width:100%;text-align:center;line-height:1.2;min-height:56px}
+@media (max-width:639px){
+  dialog.sheet,dialog.sheet.bottom{width:100%;max-width:100%;margin:auto 0 0;border:0;border-radius:28px 28px 0 0;
+    max-height:calc(var(--vvh,100dvh) - env(safe-area-inset-top,0px) - 12px);animation:sheetup .26s cubic-bezier(.2,.8,.2,1)}
+  dialog.sheet .sheet-head{position:relative;padding:20px 12px 6px 20px;flex:none;background:var(--surface)}
+  dialog.sheet .sheet-head::before{content:"";position:absolute;top:8px;left:50%;width:40px;height:4px;border-radius:2px;background:var(--line);transform:translateX(-50%)}
+  dialog.sheet .sheet-body{padding-bottom:calc(20px + env(safe-area-inset-bottom,0px));overscroll-behavior:contain;-webkit-overflow-scrolling:touch;flex:1 1 auto;min-height:0}
+  dialog.sheet .row-end{padding-bottom:calc(14px + env(safe-area-inset-bottom,0px))}
+  html.kb dialog.sheet,html.kb dialog.sheet.bottom{margin:0 auto;inset:calc(var(--vvt,0px) + 8px) 0 auto 0;width:calc(100% - 16px);height:auto;
+    max-height:calc(var(--vvh) - 16px);border-radius:22px;animation:none}
+  html.kb dialog.sheet .row-end{padding-bottom:12px}
+  .icon-btn{width:44px;height:44px}
+}
+dialog.sheet::backdrop{background:rgba(20,16,12,.5)}
+@media (prefers-reduced-motion:reduce){dialog.sheet,dialog.sheet.bottom{animation:none!important}}
 </style>
 
 </head>
@@ -1377,7 +1401,7 @@ const X_ICON='<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke
 function openSheet(title,html,bind,opts){
   if(sheetDlg){const old=sheetDlg;sheetDlg=null;try{old.close()}catch(e){}}
   const root=$('#sheetRoot');
-  root.innerHTML='<dialog class="sheet'+(opts&&opts.cls?' '+opts.cls:'')+'" aria-labelledby="sheetTitle"><div class="sheet-head"><h1 id="sheetTitle">'+esc(title)+'</h1><button type="button" class="icon-btn" data-act="close-sheet" aria-label="Close">'+X_ICON+'</button></div><div class="sheet-body">'+html+'</div></dialog>';
+  root.innerHTML='<dialog class="sheet'+(opts&&opts.cls?' '+opts.cls:'')+'" aria-labelledby="sheetTitle" autofocus><div class="sheet-head"><h1 id="sheetTitle">'+esc(title)+'</h1><button type="button" class="icon-btn" data-act="close-sheet" aria-label="Close">'+X_ICON+'</button></div><div class="sheet-body">'+html+'</div></dialog>';
   const dlg=root.firstElementChild;sheetDlg=dlg;
   dlg.addEventListener('close',()=>{
     if(sheetDlg!==dlg)return;
@@ -1388,8 +1412,17 @@ function openSheet(title,html,bind,opts){
   if(bind)bind(dlg);
   dlg.showModal();
   const first=dlg.querySelector('[autofocus]')||dlg.querySelector('input:not([type=hidden]):not([type=radio]):not([type=checkbox]):not([type=file]),select,textarea');
-  if(first)first.focus({preventScroll:true});
+  if(first&&!(window.matchMedia&&matchMedia('(pointer:coarse)').matches))first.focus({preventScroll:true});  // on phones the keyboard would cover the form
 }
+(function(){  // keep sheets inside the visible area when the phone keyboard opens
+  const vv=window.visualViewport;if(!vv)return;
+  const r=document.documentElement;let raf=0;
+  const upd=()=>{cancelAnimationFrame(raf);raf=requestAnimationFrame(()=>{
+    r.style.setProperty('--vvh',vv.height+'px');r.style.setProperty('--vvt',vv.offsetTop+'px');
+    r.classList.toggle('kb',window.innerHeight-vv.height>120);
+  })};
+  vv.addEventListener('resize',upd);vv.addEventListener('scroll',upd);upd();
+})();
 function closeSheet(){
   const d=sheetDlg;
   if(d&&d.open)d.close();
@@ -1412,7 +1445,7 @@ const numOrNull=v=>{if(v===''||v==null)return null;const n=+v;return isNaN(n)?nu
 
 function fishSheet(f){
   const e=!!f;f=f||{color:'red',personality:'Curious',waterEvery:7,testEvery:7};
-  const html='<form>'+(!e&&S.canId&&S.sample?'<button type="button" class="btn" data-act="id-new">Fill in from a photo</button>':'')+fld('f-name','Name','<input id="f-name" name="name" type="text" maxlength="30" required value="'+esc(f.name||'')+'">')+
+  const html='<form>'+(!e&&S.canId&&S.sample?'<button type="button" class="btn" data-act="id-new">Fill in from a photo</button>':'')+fld('f-name','Name','<input id="f-name" name="fishName" type="text" maxlength="30" required autocomplete="off" autocapitalize="words" enterkeyhint="done" value="'+esc(f.name||'')+'">')+
   '<div class="fld"><span class="lab">Colour</span><div class="sw-opts">'+COLORS.map(c=>'<label><input type="radio" name="color" value="'+c.id+'"'+(c.id===f.color?' checked':'')+'><span class="swatch" style="background:'+c.hex+'"></span>'+c.name+'</label>').join('')+'</div></div>'+
   '<div class="fld"><span class="lab">Fin and tail colour</span><div class="sw-opts"><label><input type="radio" name="color2" value=""'+(!f.color2?' checked':'')+'><span class="swatch" style="background:var(--surface2)"></span>Same</label>'+COLORS.map(c=>'<label><input type="radio" name="color2" value="'+c.id+'"'+(c.id===f.color2?' checked':'')+'><span class="swatch" style="background:'+c.hex+'"></span>'+c.name+'</label>').join('')+'</div></div>'+
   '<div class="grid2">'+fld('f-sex','Sex','<select id="f-sex" name="sex">'+SEXES.map(x=>'<option'+(x===(f.sex||'Unknown')?' selected':'')+'>'+x+'</option>').join('')+'</select>')+fld('f-tail','Tail type','<select id="f-tail" name="tailType">'+TAILS_LIST.map(x=>'<option'+(x===(f.tailType||'Unknown')?' selected':'')+'>'+x+'</option>').join('')+'</select>')+'</div>'+
@@ -1426,7 +1459,7 @@ function fishSheet(f){
   fld('f-notes','Notes','<textarea id="f-notes" name="notes" maxlength="400">'+esc(f.notes||'')+'</textarea>')+
   actions(e?'Save':'Add fish',e?'<button type="button" class="btn danger" id="f-del" data-act="del-fish">Delete fish</button>':'')+'</form>';
   openSheet(e?'Edit '+f.name:'Add a betta',html,sh=>onSubmit(sh,async fd=>{
-    const data={name:val(fd,'name')||'Betta',color:val(fd,'color')||'red',born:val(fd,'born'),personality:val(fd,'personality'),gallons:numOrNull(val(fd,'gallons')),color2:val(fd,'color2'),sex:val(fd,'sex')||'Unknown',tailType:val(fd,'tailType')||'Unknown',pattern:val(fd,'pattern')||'Solid',colorDesc:val(fd,'colorDesc'),variety:val(fd,'variety'),species:val(fd,'species')||SPECIES_LIST[0],
+    const data={name:val(fd,'fishName')||'Betta',color:val(fd,'color')||'red',born:val(fd,'born'),personality:val(fd,'personality'),gallons:numOrNull(val(fd,'gallons')),color2:val(fd,'color2'),sex:val(fd,'sex')||'Unknown',tailType:val(fd,'tailType')||'Unknown',pattern:val(fd,'pattern')||'Solid',colorDesc:val(fd,'colorDesc'),variety:val(fd,'variety'),species:val(fd,'species')||SPECIES_LIST[0],
       waterEvery:Math.max(1,numOrNull(val(fd,'waterEvery'))||7),testEvery:Math.max(1,numOrNull(val(fd,'testEvery'))||7),notes:val(fd,'notes')};
     if(e){try{await S.db.doc('fish/'+f.id).update(data);return true}catch(err){dbErr(err);return false}}
     const ref=await addDoc('fish',Object.assign(data,{createdAt:Date.now(),by:me()}));
@@ -1598,9 +1631,9 @@ function dataUrlToBlob(u){
   const m=/^data:([^;]+);base64,(.*)$/.exec(u||'');if(!m)return null;
   try{const bin=atob(m[2]),a=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)a[i]=bin.charCodeAt(i);return new Blob([a],{type:m[1]})}catch(e){return null}
 }
-const idErrText=(c,m)=>(c==='rate_limited'&&m)?m:({not_granted:'Claude access was not allowed for this page. Allow it and try again.',rate_limited:'Too many requests right now. Try again in a minute.',
+const idErrText=(c,m)=>(c==='rate_limited'&&m)?m:({not_granted:'AI is not available right now. Sign in and try again.',rate_limited:'Too many requests right now. Try again in a minute.',
   image_rejected:'That image could not be used. Try a JPEG or PNG under 20 MB.',images_unavailable:'Photo analysis is not available here.',
-  refused:'Claude could not analyze that image. Try a different photo.',invalid_json:'The answer was not readable. Try again.',session_expired:'Please sign in again and retry.'})[c]||m||'Something went wrong. Try again.';
+  refused:'The AI could not analyze that image. Try a different photo.',invalid_json:'The answer was not readable. Try again.',session_expired:'Please sign in again and retry.'})[c]||m||'Something went wrong. Try again.';
 function openId(o){
   Object.assign(ID,{fish:o.fish||null,blob:o.blob||null,preview:o.preview||'',stored:!!o.stored,result:null,state:o.blob?'ready':'pick',ctl:null,err:'',pickErr:'',save:!o.stored,name:''});
   openSheet(ID.fish?'Photo ID for '+ID.fish.name:'Add a betta from a photo','<div id="id-root"></div>');
@@ -1639,7 +1672,7 @@ function renderId(){
   const root=$('#id-root');if(!root)return;
   const pv=ID.preview?'<img class="bigimg mid" src="'+esc(ID.preview)+'" alt="Photo to identify">':'';
   let h='';
-  if(ID.state==='pick')h=(ID.pickErr?'<p class="note bad" role="alert">'+esc(ID.pickErr)+'</p>':'')+'<label class="drop" for="id-file"><b>Choose a betta photo</b><span class="muted small">A clear, side-on photo in good light works best. Claude estimates colour, tail type and sex.</span></label><input id="id-file" type="file" accept="image/*" class="sr">';
+  if(ID.state==='pick')h=(ID.pickErr?'<p class="note bad" role="alert">'+esc(ID.pickErr)+'</p>':'')+'<label class="drop" for="id-file"><b>Choose a betta photo</b><span class="muted small">A clear, side-on photo in good light works best. The AI estimates colour, tail type and sex.</span></label><input id="id-file" type="file" accept="image/*" class="sr">';
   else if(ID.state==='ready')h=pv+'<div class="row-end"><button type="button" class="btn" data-act="id-reset">Choose another</button><button type="button" class="btn primary" data-act="id-run">Identify</button></div>';
   else if(ID.state==='working')h=pv+'<p class="muted" role="status">Looking closely. This can take up to a minute.</p><div class="row-end"><button type="button" class="btn" data-act="id-stop">Stop</button></div>';
   else if(ID.state==='error')h=pv+'<p>'+esc(idErrText(ID.err,ID.errMsg))+'</p><div class="row-end"><button type="button" class="btn" data-act="id-reset">Choose another</button><button type="button" class="btn primary" data-act="id-run">Try again</button></div>';
@@ -1800,7 +1833,7 @@ function pairWarn(mId,fId){
 function projectSheet(p){
   const e=!!p;p=p||{};
   const opts=sel=>'<option value="">Not in Finlog</option>'+S.fish.map(f=>'<option value="'+esc(f.id)+'"'+(f.id===sel?' selected':'')+'>'+esc(f.name)+(f.sex&&f.sex!=='Unknown'?' ('+f.sex.toLowerCase()+')':'')+'</option>').join('');
-  const html='<form>'+fld('f-pname','Project name','<input id="f-pname" name="name" type="text" maxlength="60" placeholder="Optional, e.g. Spring spawn" value="'+esc(p.name||'')+'">')+
+  const html='<form>'+fld('f-pname','Project name','<input id="f-pname" name="name" type="text" autocomplete="off" maxlength="60" placeholder="Optional, e.g. Spring spawn" value="'+esc(p.name||'')+'">')+
    '<div class="grid2">'+fld('f-male','Male','<select id="f-male" name="maleId">'+opts(p.maleId)+'</select>')+fld('f-mname','Or name him','<input id="f-mname" name="maleName" type="text" maxlength="30" value="'+esc(p.maleName||'')+'">')+'</div>'+
    '<div class="grid2">'+fld('f-fem','Female','<select id="f-fem" name="femaleId">'+opts(p.femaleId)+'</select>')+fld('f-fname','Or name her','<input id="f-fname" name="femaleName" type="text" maxlength="30" value="'+esc(p.femaleName||'')+'">')+'</div>'+
    '<p class="hint" id="pair-warn" role="status"></p>'+
@@ -2401,7 +2434,7 @@ function notifyCheck(){
   lsSet('finlog.notified',JSON.stringify(sent));
   showNotif('Finlog: '+fresh.length+(fresh.length===1?' thing':' things')+' to do',fresh.slice(0,3).map(it=>(it.f?it.f.name+': ':'')+it.text).join('\n'),'finlog-due');
 }
-function notifPanel(){
+function notifPanel(refresh){
   const items=notifItems(),p=notifPrefs(),sup=notifSupported(),perm=sup?Notification.permission:'unsupported';
   const ios=/iP(hone|ad|od)/.test(navigator.userAgent)&&!((window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches)||navigator.standalone);
   let status;
@@ -2419,10 +2452,16 @@ function notifPanel(){
     '<div class="grid2">'+fld('nf-t1','Morning feeding','<input id="nf-t1" type="time" value="'+esc(p.feedTimes[0])+'">')+fld('nf-t2','Evening feeding','<input id="nf-t2" type="time" value="'+esc(p.feedTimes[1])+'">')+'</div>'+
     '<div class="fld"><span class="lab">Works even when the app is closed</span><p class="small muted">Add your feeding, water change and test schedule to your calendar. Any phone or computer will alert you, whether or not Finlog is open.</p><button type="button" class="btn" data-act="notif-ics">Add to my calendar</button></div>'+
     '<p class="hint">Alerts on this device appear while Finlog is open in the background, between 7am and 10pm. Calendar reminders are the way to get alerts when it is fully closed.</p>';
-  openSheet('Notifications',html,sh=>{
+  const bind=sh=>{
     sh.querySelectorAll('input[data-cat]').forEach(i=>i.addEventListener('change',()=>{const q=notifPrefs();q.cats[i.dataset.cat]=i.checked;saveNotifPrefs(q);renderBell()}));
     ['nf-t1','nf-t2'].forEach((id,n)=>sh.querySelector('#'+id).addEventListener('change',e=>{const q=notifPrefs();if(e.target.value)q.feedTimes[n]=e.target.value;saveNotifPrefs(q)}));
-  },{cls:'bottom'});
+  };
+  const cur=sheetDlg;
+  if(refresh&&cur&&cur.open&&cur.dataset.k==='notif'){   // update the open panel without re-opening it, so nothing jumps
+    const sb=cur.querySelector('.sheet-body'),top=sb.scrollTop;
+    sb.innerHTML=html;bind(cur);sb.scrollTop=top;return;
+  }
+  openSheet('Notifications',html,sh=>{sh.dataset.k='notif';bind(sh)},{cls:'bottom'});
 }
 async function saveFile(name,text,type){
   try{
@@ -2531,10 +2570,10 @@ document.addEventListener('click',async e=>{
     case 'notif-on':{
       if(!notifSupported()){toast('This browser can\u2019t show alerts.');break}
       let r;try{r=await Notification.requestPermission()}catch(e){r='denied'}
-      const np=notifPrefs();np.on=r==='granted';saveNotifPrefs(np);notifPanel();
+      const np=notifPrefs();np.on=r==='granted';saveNotifPrefs(np);notifPanel(true);
       if(r==='granted')showNotif('Alerts are on','Finlog will tell you when something is due.','finlog-welcome');
       break}
-    case 'notif-off':{const np=notifPrefs();np.on=false;saveNotifPrefs(np);notifPanel();break}
+    case 'notif-off':{const np=notifPrefs();np.on=false;saveNotifPrefs(np);notifPanel(true);break}
     case 'notif-test':{const ok=await showNotif('Finlog test alert','If you can see this, alerts work on this device.','finlog-test');toast(ok?'Test alert sent.':'Could not show an alert on this device.');break}
     case 'notif-ics':{await saveFile('betta-finlog-reminders.ics',icsText(),'text/calendar');toast('Calendar file ready. Open it to add the reminders.');break}
     case 'att-more':S.attAll=!S.attAll;renderView();break;
