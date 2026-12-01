@@ -26,3 +26,14 @@ Until the key is added, the AI buttons stay hidden: **Add from photo**, **Photo 
 - Photos are resized in the browser (up to 1280 px) and sent to Google for analysis. On Google's free tier, content you send may be used to improve Google's products, so avoid photos that show people or private details. Paid usage turns that off.
 - The free tier has daily limits. If you hit them, the site says the AI service is busy and the rest of the app keeps working.
 - Estimates of sex, age and health from one photo are only a guide, as the app says on the result screen.
+
+## Optional fallback: Groq
+
+Gemini's free tier is sometimes busy or out of quota. If you add a Groq key, the server tries Gemini first and
+quietly falls back to Groq's vision models.
+
+1. Create a key at https://console.groq.com/keys
+2. In Vercel: Settings, Environment Variables, add `GROQ_API_KEY`, then redeploy.
+3. Open `/api/ai?test=1` to see the result for every model from both providers.
+
+`GROQ_MODEL` can put a different Groq model first. Either key alone is enough to enable AI.
