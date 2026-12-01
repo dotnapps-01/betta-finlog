@@ -1261,9 +1261,9 @@ function dataUrlToBlob(u){
   const m=/^data:([^;]+);base64,(.*)$/.exec(u||'');if(!m)return null;
   try{const bin=atob(m[2]),a=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)a[i]=bin.charCodeAt(i);return new Blob([a],{type:m[1]});}catch(e){return null}
 }
-const idErrText=c=>({not_granted:'Claude access was not allowed for this page. Allow it and try again.',rate_limited:'Too many requests right now. Try again in a minute.',
+const idErrText=(c,m)=>({not_granted:'Claude access was not allowed for this page. Allow it and try again.',rate_limited:'Too many requests right now. Try again in a minute.',
   image_rejected:'That image could not be used. Try a JPEG or PNG under 20 MB.',images_unavailable:'Photo analysis is not available here.',
-  refused:'Claude could not analyze that image. Try a different photo.',invalid_json:'The answer was not readable. Try again.',session_expired:'Please sign in again and retry.'})[c]||'Something went wrong. Try again.';
+  refused:'Claude could not analyze that image. Try a different photo.',invalid_json:'The answer was not readable. Try again.',session_expired:'Please sign in again and retry.'})[c]||m||'Something went wrong. Try again.';
 function openId(o){
   Object.assign(ID,{fish:o.fish||null,blob:o.blob||null,preview:o.preview||'',stored:!!o.stored,result:null,state:o.blob?'ready':'pick',ctl:null,err:'',save:!o.stored,name:''});
   openSheet(ID.fish?'Photo ID for '+ID.fish.name:'Add a betta from a photo','<div id="id-root"></div>');
@@ -1301,7 +1301,7 @@ function renderId(){
   if(ID.state==='pick')h='<label class="drop" for="id-file"><b>Choose a betta photo</b><span class="muted small">A clear, side-on photo in good light works best. Claude estimates colour, tail type and sex.</span></label><input id="id-file" type="file" accept="image/*" class="sr">';
   else if(ID.state==='ready')h=pv+'<div class="row-end"><button type="button" class="btn" data-act="id-reset">Choose another</button><button type="button" class="btn primary" data-act="id-run">Identify</button></div>';
   else if(ID.state==='working')h=pv+'<p class="muted" role="status">Looking closely. This can take up to a minute.</p><div class="row-end"><button type="button" class="btn" data-act="id-stop">Stop</button></div>';
-  else if(ID.state==='error')h=pv+'<p>'+esc(idErrText(ID.err))+'</p><div class="row-end"><button type="button" class="btn" data-act="id-reset">Choose another</button><button type="button" class="btn primary" data-act="id-run">Try again</button></div>';
+  else if(ID.state==='error')h=pv+'<p>'+esc(idErrText(ID.err,ID.errMsg))+'</p><div class="row-end"><button type="button" class="btn" data-act="id-reset">Choose another</button><button type="button" class="btn primary" data-act="id-run">Try again</button></div>';
   else h=resultHtml();
   root.innerHTML=h;
   const fi=root.querySelector('#id-file');
@@ -1318,7 +1318,7 @@ async function idRun(){
   if(!S.sample||!ID.blob)return;
   ID.state='working';ID.ctl=new AbortController();renderId();
   try{const raw=await S.sample.json(ID_PROMPT,{images:ID.blob,signal:ID.ctl.signal});ID.result=normId(raw);ID.state='result';}
-  catch(e){if(e&&e.code==='cancelled')ID.state='ready';else{ID.state='error';ID.err=(e&&e.code)||'';}}
+  catch(e){if(e&&e.code==='cancelled')ID.state='ready';else{ID.state='error';ID.err=(e&&e.code)||'';ID.errMsg=(e&&e.message)||'';try{console.error('Finlog AI error',e);}catch(x){}}}
   renderId();
 }
 async function idApply(){
@@ -1517,7 +1517,7 @@ async function askPair(){
   try{
     await S.sample(prompt,{signal:S.adviceCtl.signal,onText:({text})=>{S.advice[p.id]=text;renderView(true);}});
   }catch(e){
-    if(!(e&&e.code==='cancelled')){if(!S.advice[p.id])S.advice[p.id]='- '+idErrText(e&&e.code);}
+    if(!(e&&e.code==='cancelled')){if(!S.advice[p.id])S.advice[p.id]='- '+idErrText(e&&e.code,e&&e.message);}
   }
   S.adviceBusy='';S.adviceCtl=null;renderView(true);
 }

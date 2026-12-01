@@ -54,7 +54,7 @@
       return res.json().catch(function () { return {}; }).then(function (j) {
         if (!res.ok) {
           var code = res.status === 429 ? 'rate_limited' : res.status === 401 ? 'session_expired' : res.status === 413 ? 'image_rejected' : res.status === 503 ? 'sampling_disabled' : res.status === 422 ? 'refused' : 'upstream_error';
-          throw err(code, j.error);
+          throw err(code, j.error ? j.error + (j.detail ? ' (' + j.detail + ')' : '') : '');
         }
         return j.text || '';
       });
