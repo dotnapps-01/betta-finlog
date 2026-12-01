@@ -11,16 +11,52 @@
  */
 const FIREBASE_KEY = process.env.FIREBASE_API_KEY || 'AIzaSyA0fGVt5_Is0K5v_T47L81SHgTijO6JQ4A'; // public web key, same as firebase-config.js
 // Tried in order. If one is retired (404) or overloaded (500/503), the next is used. Each model has its own capacity.
-const MODELS = (process.env.GEMINI_MODEL ? [process.env.GEMINI_MODEL] : []).concat(['gemini-2.5-flash', 'gemini-2.5-flash-lite', 'gemini-2.0-flash', 'gemini-flash-latest']);
+const MODELS = (process.env.GEMINI_MODEL ? [process.env.GEMINI_MODEL] : []).concat(['gemini-3.8-flash', 'gemini-3.5-flash-lite', 'gemini-flash-latest', 'gemini-flash-lite-latest', 'gemini-2.5-flash', 'gemini-2.5-flash-lite']);
 // Groq's vision models, tried in order after Gemini. GROQ_MODEL puts one of your own first.
 const GROQ_MODELS = (process.env.GROQ_MODEL ? [process.env.GROQ_MODEL] : []).concat(['meta-llama/llama-4-scout-17b-16e-instruct', 'meta-llama/llama-4-maverick-17b-128e-instruct']);
 const hasGemini = function () { return !!process.env.GEMINI_API_KEY; };
 const hasGroq = function () { return !!process.env.GROQ_API_KEY; };
-// One flat list of things to try, in order.
-function attempts() {
+
+// Model names change and old ones get retired, so ask each provider what this key can use right now (cached for 30 minutes).
+const disc = { t: 0, gemini: null, groq: null };
+async function discover() {
+  if (Date.now() - disc.t < 1800e3) return;
+  disc.t = Date.now(); disc.gemini = null; disc.groq = null;
+  await Promise.all([
+    hasGemini() ? fetchWithTimeout('https://generativelanguage.googleapis.com/v1beta/models?pageSize=200', { headers: { 'x-goog-api-key': process.env.GEMINI_API_KEY } }, 6000)
+      .then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
+        if (!j || !j.models) return;
+        disc.gemini = j.models.filter(function (m) { return (m.supportedGenerationMethods || []).indexOf('generateContent') >= 0; })
+          .map(function (m) { return String(m.name || '').replace(/^models\//, ''); })
+          .filter(function (n) { return /^gemini-.*flash/.test(n) && !/image|tts|live|audio|native|embedding|thinking|exp|robotics|computer/.test(n); });
+      }).catch(function () {}) : null,
+    hasGroq() ? fetchWithTimeout('https://api.groq.com/openai/v1/models', { headers: { Authorization: 'Bearer ' + process.env.GROQ_API_KEY } }, 6000)
+      .then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
+        if (!j || !j.data) return;
+        disc.groq = j.data.filter(function (m) { return m.active !== false; }).map(function (m) { return String(m.id || ''); })
+          .filter(function (n) { return /llama-4|vision|scout|maverick|-vl|qwen.*vl/i.test(n) && !/guard|whisper|tts|safeguard/i.test(n); })
+          .sort(function (a, b) { return (/scout/i.test(b) ? 1 : 0) - (/scout/i.test(a) ? 1 : 0); });
+      }).catch(function () {}) : null
+  ]);
+}
+function versionOf(n) { const m = /gemini-(\d+(?:\.\d+)?)/.exec(n); return m ? parseFloat(m[1]) : 99; }
+// One flat list of things to try, in order: Gemini first, then Groq.
+async function attempts() {
+  await discover();
+  let g = MODELS.slice(), q = GROQ_MODELS.slice();
+  if (disc.gemini && disc.gemini.length) {
+    const preferred = g.filter(function (m) { return disc.gemini.indexOf(m) >= 0; });
+    const extra = disc.gemini.filter(function (m) { return g.indexOf(m) < 0; })
+      .sort(function (a, b) { return (/lite/.test(a) ? 1 : 0) - (/lite/.test(b) ? 1 : 0) || versionOf(b) - versionOf(a); });
+    g = preferred.concat(extra).slice(0, 6);
+  }
+  if (disc.groq && disc.groq.length) {
+    const env = process.env.GROQ_MODEL ? [process.env.GROQ_MODEL] : [];
+    q = env.concat(disc.groq.filter(function (m) { return env.indexOf(m) < 0; })).slice(0, 4);
+  }
   const a = [];
-  if (hasGemini()) MODELS.forEach(function (m) { a.push({ p: 'gemini', model: m }); });
-  if (hasGroq()) GROQ_MODELS.forEach(function (m) { a.push({ p: 'groq', model: m }); });
+  if (hasGemini()) g.forEach(function (m) { a.push({ p: 'gemini', model: m }); });
+  if (hasGroq()) q.forEach(function (m) { a.push({ p: 'groq', model: m }); });
   return a;
 }
 const LIMIT_PER_HOUR = parseInt(process.env.AI_LIMIT_PER_HOUR || '20', 10);
@@ -113,7 +149,7 @@ async function selfTest(res) {
   testHits = testHits.filter(function (t) { return now - t < 3600e3; });
   if (testHits.length >= 6) return send(res, 429, { error: 'Self-test limit reached. Try again in an hour.' });
   testHits.push(now);
-  const list = attempts();
+  const list = await attempts();
   if (!list.length) return send(res, 200, { enabled: false });
   const out = [];
   for (let i = 0; i < list.length; i++) {
@@ -124,7 +160,7 @@ async function selfTest(res) {
     else { entry.ok = false; entry.message = r.detail || (r.status === 200 ? 'Empty answer' : ''); }
     out.push(entry);
   }
-  return send(res, 200, { enabled: true, gemini: hasGemini(), groq: hasGroq(), results: out, anyWorks: out.some(function (x) { return x.ok; }) });
+  return send(res, 200, { enabled: true, gemini: hasGemini(), groq: hasGroq(), discovered: { gemini: disc.gemini, groq: disc.groq }, results: out, anyWorks: out.some(function (x) { return x.ok; }) });
 }
 
 function fetchWithTimeout(url, opts, ms) {
@@ -181,7 +217,7 @@ module.exports = async function handler(req, res) {
     image = { mime: /^image\/(jpeg|png|webp|gif)$/.test(body.image.mime || '') ? body.image.mime : 'image/jpeg', data: data };
   }
 
-  const list = attempts();
+  const list = await attempts();
   let busy = null, quota = null, refused = null, keyBad = null, retired = null;
   for (let i = 0; i < list.length; i++) {
     const at = list[i];
