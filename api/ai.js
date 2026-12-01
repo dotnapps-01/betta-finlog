@@ -219,7 +219,11 @@ module.exports = async function handler(req, res) {
     image = { mime: /^image\/(jpeg|png|webp|gif)$/.test(body.image.mime || '') ? body.image.mime : 'image/jpeg', data: data };
   }
 
-  const list = await attempts();
+  let list = await attempts();
+  if (image) {  // telling tail shapes apart needs the stronger models, so the quick lite ones become the fallback
+    const lite = function (x) { return x.p === 'gemini' && /lite/.test(x.model); };
+    list = list.filter(function (x) { return x.p === 'gemini' && !lite(x); }).concat(list.filter(lite), list.filter(function (x) { return x.p !== 'gemini'; }));
+  }
   let busy = null, quota = null, refused = null, keyBad = null, retired = null;
   const t0 = Date.now();
   for (let i = 0; i < list.length; i++) {

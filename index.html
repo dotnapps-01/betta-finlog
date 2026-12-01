@@ -744,6 +744,7 @@ dialog.sheet{background:var(--surface);border:0;border-radius:30px;box-shadow:0 
 .rs-n small{font-size:.55em;color:var(--muted)}
 @media (min-width:760px){body[data-tab="home"] #view{max-width:760px}}
 .note{margin:0 0 12px;padding:10px 12px;border-radius:14px;background:var(--surface2);font-size:.9rem}.note.bad{background:color-mix(in srgb,var(--bad,#c0392b) 14%,var(--surface2))}
+select.inl{width:100%;max-width:100%;font-size:.88rem;text-overflow:ellipsis;padding:4px 28px 4px 10px;border-radius:12px;font-size:.95rem}
 </style>
 
 </head>
@@ -813,12 +814,76 @@ const lsSet=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
 const COLORS=[
   {id:'red',name:'Red',hex:'#d6303a'},{id:'blue',name:'Blue',hex:'#2f6fd0'},{id:'teal',name:'Turquoise',hex:'#1fb3b0'},
   {id:'purple',name:'Purple',hex:'#7a45c4'},{id:'orange',name:'Orange',hex:'#ee7b2c'},{id:'white',name:'White',hex:'#eef1f3'},{id:'black',name:'Black',hex:'#2b2f3a'},
-  {id:'yellow',name:'Yellow',hex:'#f2c230'},{id:'green',name:'Green',hex:'#3fae6a'},{id:'pink',name:'Pink',hex:'#f08fb0'}];
+  {id:'yellow',name:'Yellow',hex:'#f2c230'},{id:'green',name:'Green',hex:'#3fae6a'},{id:'pink',name:'Pink',hex:'#f08fb0'},
+  {id:'steel',name:'Steel blue',hex:'#6f8fa8'},{id:'copper',name:'Copper',hex:'#b8743a'},{id:'lavender',name:'Lavender',hex:'#b79ad8'},{id:'brown',name:'Brown',hex:'#7a5a3a'}];
 const colorHex=id=>(COLORS.find(c=>c.id===id)||COLORS[0]).hex;
 const SEXES=['Unknown','Male','Female'];
-const TAILS_LIST=['Unknown','Veiltail','Crowntail','Halfmoon','Delta','Plakat','Double tail','Rosetail','Feathertail','Other'];
-const PATTERNS=['Solid','Marble','Koi','Butterfly','Dragon','Cellophane','Bi-colour','Multicolour','Other'];
-const TAIL_SHAPES={Veiltail:{len:12,spread:7},Crowntail:{len:12,spread:7,spiky:true},Halfmoon:{len:11,spread:10},Delta:{len:10,spread:8.5},Plakat:{len:6,spread:4},'Double tail':{len:11,spread:7,split:true},Rosetail:{len:12,spread:8.5},Feathertail:{len:12,spread:8.5}};
+/* One reference for the AI prompt, the pickers and the Guide. */
+const BETTA_REF={
+ tails:[
+  ['Veiltail','VT','Long, flowing fins that hang down. The tail falls in one drooping teardrop and does not fan out. The classic pet-store betta.'],
+  ['Crowntail','CT','Fin rays stick out past the webbing so the edges look spiky, like a crown. Webbing is reduced by about half or more.'],
+  ['Combtail','CB','A milder crown effect: the rays stick out a little, giving a comb-like edge with more webbing than a crowntail.'],
+  ['Halfmoon','HM','Full-size fins. The tail opens a full 180° into a clean D shape, with a wide dorsal fin and long anal fin.'],
+  ['Over-halfmoon','OHM','The tail opens past 180° so the edges curl back toward the body.'],
+  ['Super delta','SD','A triangular tail that opens about 150° to 179°, just short of a halfmoon.'],
+  ['Delta','DT','A triangular tail with straight edges that opens about 90° to 150°.'],
+  ['Plakat','PK','Short fins and a sturdy build, close to the wild shape. Short round or slightly pointed tail, small dorsal and anal fins.'],
+  ['Halfmoon plakat (HMPK)','HMPK','Plakat body with short fins, but the tail fans wide into a short D, close to 180°. The dorsal and anal fins stay short. Today’s most popular show and pet type.'],
+  ['Crowntail plakat','CTPK','Short plakat fins with crown-like spiky ray tips.'],
+  ['Double tail','DT','The tail is split into two lobes from the base. Short body and a tall, wide dorsal fin.'],
+  ['Rosetail','RT','Heavily branched rays make the fins overlap like rose petals. Often folds over itself.'],
+  ['Feathertail','FT','Like a rosetail but ruffled and ragged-looking, with branched rays that look like feathers.'],
+  ['Spadetail','ST','A round tail that narrows to a point at its base, shaped like a spade.'],
+  ['Wild-type short fin','WT','Short, rounded fins and a slim body like wild bettas, usually dull brown, grey or green.']
+ ],
+ traits:[
+  ['Dumbo (elephant ear)','Oversized pectoral fins that flap like ears. Can come with any tail type.'],
+  ['Giant','Grows to about 7 cm (2.8 in) or more in body length, often from Indonesian lines.']
+ ],
+ patterns:[
+  ['Solid','One colour over body and fins.'],
+  ['Marble','Irregular blotches of two or more colours that can change as the fish ages.'],
+  ['Koi','Patches of red, orange, black and white over the body, like koi carp.'],
+  ['Fancy','Several colours in patches without the clear koi look.'],
+  ['Butterfly','A body and fin base in one colour with a clear band or a differently coloured tip across the fins.'],
+  ['Dragon','Thick, shiny, armour-like scales over the body, often on red, white or orange fish.'],
+  ['Cambodian','A pale pinkish or whitish body with red fins.'],
+  ['Mustard gas','A blue or dark body with yellow-orange fins, a bi-colour that originated in the 1990s.'],
+  ['Bi-colour','Body in one colour and fins in another.'],
+  ['Multicolour','Three or more distinct colours.'],
+  ['Cellophane','Clear, pinkish-white body and fins with almost no pigment.'],
+  ['Metallic','Reflective, shimmering scales such as steel blue, copper or platinum.'],
+  ['Pastel','Soft, pale shades like light blue or pale yellow.'],
+  ['Dalmatian','A red or orange body speckled with dark spots.'],
+  ['Wild type','Dull wild colouring with no selective breeding patterns.']
+ ],
+ wild:[
+  ['Betta splendens (wild type)','Thailand, Cambodia, Vietnam','The ancestor of all pet bettas. Lives in rice paddies and slow streams. Bubble nester with short fins in dull red, brown or green.'],
+  ['Betta imbellis','Malay Peninsula, southern Thailand','Crescent or peaceful betta. Bubble nester with a blue-green body and red-and-blue fins. Part of the splendens group.'],
+  ['Betta smaragdina','Northeast Thailand, Laos','Emerald betta. Bubble nester with a blue-green sheen and red fins. Part of the splendens group.'],
+  ['Betta mahachaiensis','Mahachai area, Thailand','Lives in brackish water near the coast. Bubble nester related to wild splendens.'],
+  ['Betta siamorientalis','Eastern Thailand, Cambodia','Splendens-group bubble nester, mostly duller with red and blue gleams.'],
+  ['Betta coccina','Sumatra, Malay Peninsula','Red betta from peat swamps. Bubble nester with a deep red body. Needs soft, acidic water.'],
+  ['Betta brownorum','Borneo','Bubble nester with a red-orange body and dark markings. Lives in forest streams.'],
+  ['Betta persephone','Malay Peninsula','A small black betta with a glimmer of blue and red. Bubble nester from peat swamps.'],
+  ['Betta burdigala','Bangka Island, Indonesia','Red-bodied bubble nester with fine pale markings, part of the coccina group.'],
+  ['Betta bellica','Malay Peninsula, Sumatra','Slender betta. Large, long-bodied bubble nester with a reputation for aggression.'],
+  ['Betta picta','Java, Sumatra','Spotted betta. Mouthbrooder with a brown body and spotted fins.'],
+  ['Betta pugnax','Malaysia, Thailand, Sumatra','Penang betta. Mouthbrooder that lives in forest streams.'],
+  ['Betta channoides','Borneo','Mouthbrooder with an orange-yellow body and a pattern resembling a snakehead.'],
+  ['Betta macrostoma','Brunei, Borneo','Brunei beauty. Large mouthbrooder, up to about 12 cm, with an eyespot on the tail.'],
+  ['Betta akarensis','Sarawak, Borneo','Mouthbrooder with a reddish body from fast forest streams.'],
+  ['Betta unimaculata','Borneo','Large brownish mouthbrooder with a dark spot on the body.'],
+  ['Betta albimarginata','Borneo','Mouthbrooder with white fin edges.'],
+  ['Betta anabatoides','Borneo','Large mouthbrooder known as the giant Borneo betta.']
+ ]
+};
+const TAILS_LIST=['Unknown'].concat(BETTA_REF.tails.map(t=>t[0]),['Other']);
+const PATTERNS=BETTA_REF.patterns.map(x=>x[0]).concat(['Other']);
+const SPECIES_LIST=['Betta splendens (domestic)'].concat(BETTA_REF.wild.map(w=>w[0]),['Other or unknown']);
+const TAIL_SHAPES={Veiltail:{len:12,spread:7},Crowntail:{len:12,spread:7,spiky:true},Halfmoon:{len:11,spread:10},Delta:{len:10,spread:8.5},Plakat:{len:6,spread:4},'Double tail':{len:11,spread:7,split:true},Rosetail:{len:12,spread:8.5},Feathertail:{len:12,spread:8.5},
+ 'Over-halfmoon':{len:11,spread:10.5},'Super delta':{len:10,spread:9.3},Combtail:{len:11.5,spread:7.5,spiky:true},'Halfmoon plakat (HMPK)':{len:7,spread:6.5},'Crowntail plakat':{len:6.5,spread:4.5,spiky:true},Spadetail:{len:9,spread:4.5},'Wild-type short fin':{len:5,spread:3.5}};
 const PERSONALITY={
   Feisty:{speed:1.25,blurb:'Flares at reflections'},Shy:{speed:.8,blurb:'Prefers the plants'},
   Curious:{speed:1.1,blurb:'Investigates everything'},Lazy:{speed:.6,blurb:'Lounges on leaves'},Dramatic:{speed:1,blurb:'Flares for attention'}};
@@ -1180,7 +1245,7 @@ function viewToday(f){
     (W?'<div class="sc-acts"><button type="button" class="btn primary" data-act="log-feed">Log feeding</button><button type="button" class="btn" data-act="log-water">Water change</button><button type="button" class="btn" data-act="log-test">Water test</button></div>':'')+
     '</section>';
   const cn=(COLORS.find(x=>x.id===f.color)||{}).name||'';
-  const profRows=[['Colour',f.colorDesc||cn],['Sex',f.sex&&f.sex!=='Unknown'?f.sex:'Not set'],['Tail',f.tailType&&f.tailType!=='Unknown'?f.tailType:'Not set'],['Pattern',f.pattern||'Not set']];
+  const profRows=[['Type',f.variety||'Not set'],['Colour',f.colorDesc||cn],['Sex',f.sex&&f.sex!=='Unknown'?f.sex:'Not set'],['Tail',f.tailType&&f.tailType!=='Unknown'?f.tailType:'Not set'],['Pattern',f.pattern||'Not set']].concat(f.species&&f.species!==SPECIES_LIST[0]?[['Species',f.species]]:[]);
   const profT='<section class="panel"><div class="panel-head"><h2>Profile</h2>'+(f.idAt?'<span class="pill">From photo</span>':'')+'</div><div class="params">'+profRows.map(r=>'<span class="muted">'+esc(r[0])+'</span><b>'+esc(r[1])+'</b>').join('')+'</div>'+
     (W&&S.canId?'<div class="tile-foot"><span></span><button type="button" class="btn sm" data-act="id-fish">Identify from photo</button></div>':'')+'</section>';
   const recent=c.L.slice(0,5);
@@ -1298,6 +1363,11 @@ function viewGuide(){
   '<details><summary>Tank setup</summary><div class="gbody"><ul><li>5 gallons (19 L) or more, with a heater and a thermometer.</li><li>Gentle filtration. Long fins struggle in strong flow, so baffle the outlet if needed.</li><li>Soft decor only. Run a stocking over decor to check for snags.</li><li>Live or silk plants, a leaf hammock near the surface and a cave to hide in.</li><li>A lid with small gaps. Bettas jump, and they breathe air from the surface.</li></ul></div></details>'+
   '<details><summary>Signs of a happy betta</summary><div class="gbody"><ul><li>Alert, curious and swimming through the whole tank.</li><li>Fins open and flowing, with strong colour.</li><li>Eager to eat, and builds bubble nests.</li><li>Flares briefly at a mirror or finger, then relaxes.</li></ul></div></details>'+
   '<details><summary>Breeding basics</summary><div class="gbody"><ul><li>Choose healthy adults, about 6–12 months old, from the same species and with sound fins.</li><li>Condition both fish for 1–2 weeks on live or frozen food, in separate tanks.</li><li>Introduce them side by side first. Release the female only when the male has a bubble nest.</li><li>Remove the female after spawning. The male guards the eggs, which hatch in about 24–48 hours.</li><li>Remove the male once the fry are free-swimming, around 3–5 days after hatching.</li><li>A spawn can be hundreds of fry. Plan homes and space before you start.</li></ul></div></details>'+
+  '<details><summary>Betta tail types (HMPK, halfmoon, crowntail and more)</summary><div class="gbody"><div class="tscroll"><table><thead><tr><th>Type</th><th>Short</th><th>How to spot it</th></tr></thead><tbody>'+BETTA_REF.tails.map(t=>row('<b>'+esc(t[0])+'</b>',esc(t[1]),esc(t[2]))).join('')+'</tbody></table></div>'+
+  '<p class="muted small">Traits that can come with any tail:</p><ul>'+BETTA_REF.traits.map(t=>'<li><b>'+esc(t[0])+'.</b> '+esc(t[1])+'</li>').join('')+'</ul></div></details>'+
+  '<details><summary>Colours and patterns</summary><div class="gbody"><ul>'+BETTA_REF.patterns.map(t=>'<li><b>'+esc(t[0])+'.</b> '+esc(t[1])+'</li>').join('')+'</ul><p class="muted small">Colour names such as steel blue, copper, red, turquoise, lavender and yellow are combined with a pattern, for example “Blue Marble Halfmoon”.</p></div></details>'+
+  '<details><summary>Wild betta species</summary><div class="gbody"><p class="muted small">There are over seventy betta species. This is a sample of the best known ones. Bubble nesters build foam nests; mouthbrooders carry the eggs in their mouths.</p><div class="tscroll"><table><thead><tr><th>Species</th><th>From</th><th>About</th></tr></thead><tbody>'+BETTA_REF.wild.map(w=>row('<i>'+esc(w[0])+'</i>',esc(w[1]),esc(w[2]))).join('')+'</tbody></table></div></div></details>'+
+  '<details><summary>Where fancy bettas come from</summary><div class="gbody"><ul><li>Wild Betta splendens lived in the rice paddies of Thailand, Cambodia and Vietnam. Fighting bettas were bred in Thailand for generations, which produced the short-finned plakat.</li><li>Long-finned varieties such as veiltail, crowntail and halfmoon were developed in the 20th century by breeders in Thailand, Indonesia, Taiwan and the United States.</li><li>Today most show fish come from Thailand, Indonesia and Malaysia. Giants and the largest halfmoons are often from Indonesia.</li></ul></div></details>'+
   '<details><summary>Common mistakes</summary><div class="gbody"><ul><li>Small bowls without heat or filtration.</li><li>Overfeeding, which causes bloat and fouls the water.</li><li>Skipping tests and waiting for the fish to show trouble.</li><li>Housing two males together, or with fin-nipping fish.</li></ul></div></details></section>';
 }
 
@@ -1346,7 +1416,8 @@ function fishSheet(f){
   '<div class="fld"><span class="lab">Colour</span><div class="sw-opts">'+COLORS.map(c=>'<label><input type="radio" name="color" value="'+c.id+'"'+(c.id===f.color?' checked':'')+'><span class="swatch" style="background:'+c.hex+'"></span>'+c.name+'</label>').join('')+'</div></div>'+
   '<div class="fld"><span class="lab">Fin and tail colour</span><div class="sw-opts"><label><input type="radio" name="color2" value=""'+(!f.color2?' checked':'')+'><span class="swatch" style="background:var(--surface2)"></span>Same</label>'+COLORS.map(c=>'<label><input type="radio" name="color2" value="'+c.id+'"'+(c.id===f.color2?' checked':'')+'><span class="swatch" style="background:'+c.hex+'"></span>'+c.name+'</label>').join('')+'</div></div>'+
   '<div class="grid2">'+fld('f-sex','Sex','<select id="f-sex" name="sex">'+SEXES.map(x=>'<option'+(x===(f.sex||'Unknown')?' selected':'')+'>'+x+'</option>').join('')+'</select>')+fld('f-tail','Tail type','<select id="f-tail" name="tailType">'+TAILS_LIST.map(x=>'<option'+(x===(f.tailType||'Unknown')?' selected':'')+'>'+x+'</option>').join('')+'</select>')+'</div>'+
-  '<div class="grid2">'+fld('f-pat','Pattern','<select id="f-pat" name="pattern">'+PATTERNS.map(x=>'<option'+(x===(f.pattern||'Solid')?' selected':'')+'>'+x+'</option>').join('')+'</select>')+fld('f-cdesc','Colour description','<input id="f-cdesc" name="colorDesc" type="text" maxlength="80" placeholder="Red body, blue-edged fins" value="'+esc(f.colorDesc||'')+'">')+'</div>'+
+  '<div class="grid2">'+fld('f-pat','Pattern','<select id="f-pat" name="pattern">'+PATTERNS.map(x=>'<option'+(x===(f.pattern||'Solid')?' selected':'')+'>'+x+'</option>').join('')+'</select>')+fld('f-spec','Species','<select id="f-spec" name="species">'+SPECIES_LIST.map(x=>'<option'+(x===(f.species||SPECIES_LIST[0])?' selected':'')+'>'+esc(x)+'</option>').join('')+'</select>')+'</div>'+
+  '<div class="grid2">'+fld('f-var','Variety name','<input id="f-var" name="variety" type="text" maxlength="60" placeholder="Red Halfmoon Plakat (HMPK)" value="'+esc(f.variety||'')+'">')+fld('f-cdesc','Colour description','<input id="f-cdesc" name="colorDesc" type="text" maxlength="80" placeholder="Red body, blue-edged fins" value="'+esc(f.colorDesc||'')+'">')+'</div>'+
   '<div class="grid2">'+fld('f-born','Birthday or hatch date','<input id="f-born" name="born" type="date" value="'+esc(f.born||'')+'">','Estimate if you are not sure.')+
   fld('f-pers','Personality','<select id="f-pers" name="personality">'+Object.keys(PERSONALITY).map(p=>'<option'+(p===f.personality?' selected':'')+'>'+p+'</option>').join('')+'</select>')+'</div>'+
   '<div class="grid2">'+fld('f-gal','Tank size (gallons)','<input id="f-gal" name="gallons" type="number" min="0" step="any" inputmode="decimal" value="'+esc(f.gallons||'')+'">')+
@@ -1355,7 +1426,7 @@ function fishSheet(f){
   fld('f-notes','Notes','<textarea id="f-notes" name="notes" maxlength="400">'+esc(f.notes||'')+'</textarea>')+
   actions(e?'Save':'Add fish',e?'<button type="button" class="btn danger" id="f-del" data-act="del-fish">Delete fish</button>':'')+'</form>';
   openSheet(e?'Edit '+f.name:'Add a betta',html,sh=>onSubmit(sh,async fd=>{
-    const data={name:val(fd,'name')||'Betta',color:val(fd,'color')||'red',born:val(fd,'born'),personality:val(fd,'personality'),gallons:numOrNull(val(fd,'gallons')),color2:val(fd,'color2'),sex:val(fd,'sex')||'Unknown',tailType:val(fd,'tailType')||'Unknown',pattern:val(fd,'pattern')||'Solid',colorDesc:val(fd,'colorDesc'),
+    const data={name:val(fd,'name')||'Betta',color:val(fd,'color')||'red',born:val(fd,'born'),personality:val(fd,'personality'),gallons:numOrNull(val(fd,'gallons')),color2:val(fd,'color2'),sex:val(fd,'sex')||'Unknown',tailType:val(fd,'tailType')||'Unknown',pattern:val(fd,'pattern')||'Solid',colorDesc:val(fd,'colorDesc'),variety:val(fd,'variety'),species:val(fd,'species')||SPECIES_LIST[0],
       waterEvery:Math.max(1,numOrNull(val(fd,'waterEvery'))||7),testEvery:Math.max(1,numOrNull(val(fd,'testEvery'))||7),notes:val(fd,'notes')};
     if(e){try{await S.db.doc('fish/'+f.id).update(data);return true}catch(err){dbErr(err);return false}}
     const ref=await addDoc('fish',Object.assign(data,{createdAt:Date.now(),by:me()}));
@@ -1472,15 +1543,32 @@ async function deleteFish(f){
 
 
 /* ---------- photo identification ---------- */
-const ID_PROMPT=`You are an experienced betta (Betta splendens) keeper looking at one photo of a pet fish. Work out what you can see and reply with only one JSON object, no other text.
-Fields:
+const ID_PROMPT=`You are an expert on bettas, from wild Betta species to show-quality Betta splendens varieties, looking at one photo of a pet fish. Work out what you can see and reply with only one JSON object, no other text.
+
+Judge the tail from the SHAPE of the caudal (tail) fin, and the dorsal and anal fins, not from colour. Reference for tail types:
+${BETTA_REF.tails.map(t=>'- '+t[0]+(t[1]?' ('+t[1]+')':'')+': '+t[2]).join('\n')}
+Key differences: a plakat-type fish has a short, sturdy body and short fins. If its tail fans out to a wide D, it is a Halfmoon plakat (HMPK), not a Halfmoon. A Halfmoon has full-size flowing fins. A Veiltail droops and does not spread. Crowntails and Combtails show rays poking out past the fin edge. Traits that can come with any tail:
+${BETTA_REF.traits.map(t=>'- '+t[0]+': '+t[1]).join('\n')}
+
+Colour and pattern names:
+${BETTA_REF.patterns.map(t=>'- '+t[0]+': '+t[1]).join('\n')}
+
+Species: most pet bettas are Betta splendens (domestic). If the fish clearly looks like a wild Betta species (short fins, wild colouring, a distinctive species pattern), name the species from this list: ${BETTA_REF.wild.map(w=>w[0]).join('; ')}. If it looks like a domestic fish, use "Betta splendens (domestic)". Use "Other or unknown" when unsure.
+
+Fields (write "observations" first so you reason from what you see):
+- "observations": one or two sentences describing the fin shapes, body shape and colours you can actually see.
 - "is_betta": true if the photo shows a betta fish, otherwise false (then leave the other fields empty).
 - "confidence": "high", "medium" or "low" for the overall identification.
-- "body_color": the main body colour, exactly one of: red, blue, teal, purple, orange, white, black, yellow, green, pink.
+- "species": one of the species names above.
+- "variety": the common trade name, for example "Red Halfmoon Plakat (HMPK)", "Blue Marble Crowntail" or "Cambodian Veiltail".
+- "tail_type": exactly one of: ${TAILS_LIST.filter(x=>x!=='Unknown'&&x!=='Other').join(', ')}, Other, Unknown.
+- "tail_confidence": "high", "medium" or "low". Use low when the fins are folded, hidden or the photo is not side-on.
+- "tail_alt": the second most likely tail type from the same list, or an empty string.
+- "traits": an array of zero or more of: Dumbo (elephant ear), Giant.
+- "body_color": the main body colour, exactly one of: ${COLORS.map(c=>c.id).join(', ')}.
 - "fin_color": the main fin and tail colour, one of the same list (the same as body_color when similar).
 - "color_description": a short plain description such as "Red body with blue-edged fins".
-- "pattern": one of Solid, Marble, Koi, Butterfly, Dragon, Cellophane, Bi-colour, Multicolour, Other.
-- "tail_type": one of Veiltail, Crowntail, Halfmoon, Delta, Plakat, Double tail, Rosetail, Feathertail, Other, Unknown.
+- "pattern": exactly one of: ${PATTERNS.join(', ')}.
 - "sex": Male, Female or Unknown. Judge from fin length and shape, body shape, an egg spot (a white dot between the belly fins) on females, and a beard on males. Say Unknown when the photo is unclear or the fish looks like a juvenile.
 - "sex_confidence": "high", "medium" or "low".
 - "sex_reason": one short sentence naming what you saw.
@@ -1497,7 +1585,10 @@ function normId(r){
   const ids=COLORS.map(c=>c.id),conf=['high','medium','low'];
   const body=pickOne(r.body_color,ids,null),fin=pickOne(r.fin_color,ids,body);
   return{isBetta:r.is_betta!==false,confidence:pickOne(r.confidence,conf,'low'),body,fin,desc:String(r.color_description||'').slice(0,80),
-    pattern:pickOne(r.pattern,PATTERNS,'Solid'),tail:pickOne(r.tail_type,TAILS_LIST,'Unknown'),sex:pickOne(r.sex,SEXES,'Unknown'),
+    pattern:pickOne(r.pattern,PATTERNS,'Solid'),tail:pickOne(r.tail_type,TAILS_LIST,'Unknown'),tailConf:pickOne(r.tail_confidence,conf,'low'),
+    tailAlt:pickOne(r.tail_alt,TAILS_LIST.filter(x=>x!=='Unknown'),''),species:pickOne(r.species,SPECIES_LIST,'Betta splendens (domestic)'),
+    variety:String(r.variety||'').slice(0,60),obs:String(r.observations||'').slice(0,300),
+    traits:(Array.isArray(r.traits)?r.traits:[]).filter(x=>BETTA_REF.traits.some(t=>t[0]===x)).slice(0,2),sex:pickOne(r.sex,SEXES,'Unknown'),
     sexConf:pickOne(r.sex_confidence,conf,'low'),sexWhy:String(r.sex_reason||'').slice(0,200),stage:String(r.life_stage||'Unclear').slice(0,20),
     fins:String(r.fin_condition||'Unclear').slice(0,20),bodyCond:String(r.body_condition||'Unclear').slice(0,20),
     concerns:(Array.isArray(r.concerns)?r.concerns:[]).filter(x=>symLabel[x]).slice(0,6),notes:String(r.notes||'').slice(0,300),
@@ -1521,17 +1612,21 @@ function resultHtml(){
   const sw=id=>id?'<span class="swatch" style="background:'+colorHex(id)+'"></span>':'';
   const cname=id=>(COLORS.find(c=>c.id===id)||{}).name||'';
   const row=(k,v)=>'<span class="label">'+k+'</span><span>'+v+'</span>';
+  const pick=(k,list,cur)=>S.canWrite?'<select class="inl" data-idf="'+k+'" aria-label="'+k+'">'+list.map(x=>'<option'+(x===cur?' selected':'')+'>'+esc(x)+'</option>').join('')+'</select>':esc(cur);
   const conf=c=>'<span class="pill'+(c==='high'?' ok':'')+'">'+esc(c)+' confidence</span>';
   const kv='<div class="kv">'+
     row('Colour','<span class="opt">'+sw(r.body)+esc(cname(r.body))+(r.fin&&r.fin!==r.body?'&nbsp;<span class="muted">with</span>&nbsp;'+sw(r.fin)+esc(cname(r.fin))+' fins':'')+'</span>'+(r.desc?'<br><span class="muted small">'+esc(r.desc)+'</span>':''))+
-    row('Pattern',esc(r.pattern))+row('Tail type',esc(r.tail))+
-    row('Sex',esc(r.sex)+' '+(r.sex!=='Unknown'?conf(r.sexConf):'')+(r.sexWhy?'<br><span class="muted small">'+esc(r.sexWhy)+'</span>':''))+
+    (r.variety?row('Looks like','<b>'+esc(r.variety)+'</b>'):'')+
+    row('Tail type',pick('tail',TAILS_LIST,r.tail)+' '+(r.tail!=='Unknown'?conf(r.tailConf):'')+(r.tailAlt&&r.tailAlt!==r.tail?'<br><span class="muted small">Could also be '+esc(r.tailAlt)+'</span>':'')+(r.obs?'<br><span class="muted small">'+esc(r.obs)+'</span>':''))+
+    row('Pattern',pick('pattern',PATTERNS,r.pattern))+
+    row('Species',pick('species',SPECIES_LIST,r.species))+(r.traits.length?row('Traits',esc(r.traits.join(', '))):'')+
+    row('Sex',pick('sex',SEXES,r.sex)+' '+(r.sex!=='Unknown'?conf(r.sexConf):'')+(r.sexWhy?'<br><span class="muted small">'+esc(r.sexWhy)+'</span>':''))+
     row('Life stage',esc(r.stage))+row('Fins',esc(r.fins))+row('Body',esc(r.bodyCond))+'</div>';
   let x='';
   if(r.concerns.length)x+='<div class="fld"><span class="lab">Possible signs to check</span><div class="tags">'+r.concerns.map(c=>'<span class="pill bad">'+esc(symLabel[c])+'</span>').join('')+'</div></div>';
   if(r.notes)x+='<p>'+esc(r.notes)+'</p>';
   if(r.tips.length)x+='<ul class="tips">'+r.tips.map(t=>'<li>'+esc(t)+'</li>').join('')+'</ul>';
-  x+='<p class="hint">These are estimates from one photo. Sex is easiest to read in adults, and health signs are a prompt to look closer, not a diagnosis.</p>';
+  x+='<p class="hint">These are estimates from one photo. If something is wrong, change it above before saving. Tail type is easiest to judge in a side-on photo with the fins open.</p>';
   let ap='';
   if(S.canWrite){
     if(!ID.fish)ap+=fld('id-name','Name','<input id="id-name" type="text" maxlength="30" placeholder="Name your betta" value="'+esc(ID.name)+'">');
@@ -1563,6 +1658,7 @@ function renderId(){
     ID.pickErr='';ID.blob=blob;ID.preview=img;ID.state='ready';renderId();
   });
   const nm=root.querySelector('#id-name');if(nm)nm.addEventListener('input',()=>{ID.name=nm.value});
+  root.querySelectorAll('select[data-idf]').forEach(sel=>sel.addEventListener('change',()=>{if(ID.result)ID.result[sel.dataset.idf]=sel.value}));
   const sv=root.querySelector('#id-save');if(sv)sv.addEventListener('change',()=>{ID.save=sv.checked});
 }
 async function idRun(){
@@ -1575,7 +1671,7 @@ async function idRun(){
 async function idApply(){
   const r=ID.result;if(!r||!r.isBetta||!S.canWrite)return;
   const btn=document.querySelector('[data-act="id-apply"]');if(btn)btn.disabled=true;
-  const prof={color2:(r.fin&&r.fin!==r.body)?r.fin:'',sex:r.sex,tailType:r.tail,pattern:r.pattern,colorDesc:r.desc,idAt:Date.now()};
+  const prof={color2:(r.fin&&r.fin!==r.body)?r.fin:'',sex:r.sex,tailType:r.tail,pattern:r.pattern,colorDesc:r.desc,species:r.species,variety:r.variety,idAt:Date.now()};
   if(r.body)prof.color=r.body;
   let fishId;
   if(ID.fish){
