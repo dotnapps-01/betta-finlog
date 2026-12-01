@@ -760,11 +760,16 @@ select.inl{font-size:.88rem}
     max-height:calc(var(--vvh,100dvh) - env(safe-area-inset-top,0px) - 12px);animation:sheetup .26s cubic-bezier(.2,.8,.2,1)}
   dialog.sheet .sheet-head{position:relative;padding:20px 12px 6px 20px;flex:none;background:var(--surface)}
   dialog.sheet .sheet-head::before{content:"";position:absolute;top:8px;left:50%;width:40px;height:4px;border-radius:2px;background:var(--line);transform:translateX(-50%)}
-  dialog.sheet .sheet-body{padding-bottom:calc(20px + env(safe-area-inset-bottom,0px));overscroll-behavior:contain;-webkit-overflow-scrolling:touch;flex:1 1 auto;min-height:0}
-  dialog.sheet .row-end{padding-bottom:calc(14px + env(safe-area-inset-bottom,0px))}
+  /* No bottom padding on the scroller: it would lift the sticky button row off the sheet edge. The spacer below only shows at the end of the scroll. */
+  dialog.sheet .sheet-body{padding-bottom:0;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;flex:1 1 auto;min-height:0}
+  dialog.sheet .sheet-body::after{content:"";flex:none;display:block;height:calc(8px + env(safe-area-inset-bottom,0px))}
+  dialog.sheet .row-end{padding-bottom:calc(14px + env(safe-area-inset-bottom,0px));box-shadow:0 -10px 14px -10px rgba(0,0,0,.12)}
+  dialog.sheet .sheet-body:has(.row-end)::after{display:none}
+  dialog.sheet .sheet-body .row-end{margin-left:-20px;margin-right:-20px;padding-left:20px;padding-right:20px}
   html.kb dialog.sheet,html.kb dialog.sheet.bottom{margin:0 auto;inset:calc(var(--vvt,0px) + 8px) 0 auto 0;width:calc(100% - 16px);height:auto;
     max-height:calc(var(--vvh) - 16px);border-radius:22px;animation:none}
   html.kb dialog.sheet .row-end{padding-bottom:12px}
+  html.kb dialog.sheet .sheet-body::after{height:8px}
   .icon-btn{width:44px;height:44px}
 }
 dialog.sheet::backdrop{background:rgba(20,16,12,.5)}
